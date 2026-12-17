@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference='Stop'
-Set-Location -LiteralPath $PSScriptRoot
-$source = Join-Path $PSScriptRoot 'art/animation'
-$destination = Join-Path $PSScriptRoot 'assets/motion'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$source = Join-Path $projectRoot 'art/animation'
+$destination = Join-Path $projectRoot 'assets/motion'
 $sheets = @('idle', 'walk', 'sleep', 'wake', 'petting', 'feed', 'fall', 'land', 'cry')
 foreach ($name in $sheets) {
     $sheet = Join-Path $source "$name-sheet.png"
@@ -11,17 +11,17 @@ New-Item -ItemType Directory -Path $destination -Force | Out-Null
 foreach ($name in $sheets) {
     Copy-Item -LiteralPath (Join-Path $source "$name-sheet.png") -Destination $destination -Force
 }
-$travel = Join-Path $PSScriptRoot 'assets/expedition'
+$travel = Join-Path $projectRoot 'assets/expedition'
 New-Item -ItemType Directory -Path $travel -Force | Out-Null
 foreach ($name in @('standing.png','walk.png')) {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "art/expedition/$name") -Destination $travel -Force
+    Copy-Item -LiteralPath (Join-Path $projectRoot "art/expedition/$name") -Destination $travel -Force
 }
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'art/treasures/treasures.png') -Destination $travel -Force
+Copy-Item -LiteralPath (Join-Path $projectRoot 'art/treasures/treasures.png') -Destination $travel -Force
 
 # Keep the approved runtime clips in sync with the reviewed timing sheet.
 $names = [ordered]@{ A02='Expect'; A03='Pout'; B02='Wave'; B03='Jump'; C01='Yawn'; C02='Peek' }
-$motion = Join-Path $PSScriptRoot 'art/personality/motion'
-$manifest = Join-Path $PSScriptRoot 'assets/approved-animations.xml'
+$motion = Join-Path $projectRoot 'art/personality/motion'
+$manifest = Join-Path $projectRoot 'assets/approved-animations.xml'
 [xml]$runtime = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifest
 [xml]$sourceClips = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $motion 'animations.xml')
 foreach ($id in $names.Keys) {
@@ -39,6 +39,6 @@ foreach ($id in $names.Keys) {
 }
 $runtime.Save($manifest)
 
-$food = Join-Path $PSScriptRoot 'assets/food'
+$food = Join-Path $projectRoot 'assets/food'
 New-Item -ItemType Directory -Path $food -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'art/food/food.png') -Destination $food -Force
+Copy-Item -LiteralPath (Join-Path $projectRoot 'art/food/food.png') -Destination $food -Force

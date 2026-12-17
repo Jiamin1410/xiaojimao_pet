@@ -1,16 +1,9 @@
 ﻿$ErrorActionPreference = 'Stop'
-Set-Location -LiteralPath $PSScriptRoot
-& (Join-Path $PSScriptRoot 'build-assets.ps1')
-$compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
-if (-not (Test-Path -LiteralPath $compiler)) { throw 'Windows C# compiler not found.' }
-$framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319'
-$wpf = Join-Path $framework 'WPF'
+& (Join-Path $PSScriptRoot 'tools\build-assets.ps1')
 $stagedExe = Join-Path $PSScriptRoot ("XiaoJiMao.build-" + [Guid]::NewGuid().ToString('N') + '.exe')
 $program = Join-Path $PSScriptRoot 'XiaoJiMao.personality.exe'
-$sources = & (Join-Path $PSScriptRoot 'PetInputs.ps1')
 try {
-    & $compiler /nologo /target:winexe /platform:x86 /optimize+ /codepage:65001 "/out:$stagedExe" /r:"$wpf\PresentationFramework.dll" /r:"$wpf\PresentationCore.dll" /r:"$wpf\WindowsBase.dll" /r:"$framework\System.Xaml.dll" /r:"$framework\Accessibility.dll" /r:"$framework\System.Windows.Forms.dll" /r:"$framework\System.Drawing.dll" /r:"$framework\System.dll" /r:System.Xml.dll @sources
-    if ($LASTEXITCODE -ne 0) { throw "Build failed: $LASTEXITCODE" }
+    & (Join-Path $PSScriptRoot 'tools\compile.ps1') -OutputPath $stagedExe
     try {
         Copy-Item -LiteralPath $stagedExe -Destination $program -Force
     } catch [System.IO.IOException] {

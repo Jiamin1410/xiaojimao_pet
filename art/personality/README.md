@@ -11,6 +11,6 @@
 
 ## 素材与复现
 
-- 每个透明 PNG 图集为一行，单格 144×144，地面锚点 (72,130)。[播放清单](motion/animations.xml) 中的 `frames` 从 0 开始，同一姿势可以重复使用。`ms` 按播放顺序给出每一帧的毫秒数。运行 `build-assets.ps1` 会把这六组片段合并进运行时清单。
+- 每个透明 PNG 图集为一行，单格 144×144，地面锚点 (72,130)。[播放清单](motion/animations.xml) 中的 `frames` 从 0 开始，同一姿势可以重复使用。`ms` 按播放顺序给出每一帧的毫秒数。在项目根目录运行 `./tools/build-assets.ps1` 会把这六组片段合并进运行时清单。
 - 在项目根目录用 PowerShell 运行 `./tools/BuildPersonalityMotion.ps1`，通过 .NET Framework 编译[动画制图工具](../../tools/PersonalityMotion.cs)和[关键姿势工具](../../tools/PersonalityKeys.cs)。动画入口只读取 `keys` 中的确认稿，更新 `motion` 中的图集和播放清单，另在本地生成预览动图。
 - 导出时校验脚底、画布边界、头身内部透明空隙、B02 未抬手的一侧、C02 单眼范围，以及 GIF 的帧数、循环和时长。

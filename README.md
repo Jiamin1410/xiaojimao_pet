@@ -88,4 +88,17 @@
 .\test.ps1
 ```
 
-构建脚本会先同步图集，再编译桌宠。测试覆盖动画、鼠标交互、两款游戏、料理组合和存档。可以从[动画资源说明](ASSETS.md)、[桌面游戏](Play/)、[小厨房](Kitchen/)和[食物篮界面](Dining/)开始阅读代码。
+构建脚本会先同步图集，再将程序生成到根目录。测试覆盖动画、鼠标交互、两款游戏、料理组合和存档。新增的 C# 源文件放入 `src/` 就会参与编译，测试用例放入 `tests/`。
+
+### 项目目录
+
+| 目录 | 内容 |
+| --- | --- |
+| [src/App](src/App/) · [src/Pet](src/Pet/) | [程序入口](src/App/Pet.cs)、桌面窗口、鼠标互动、行为和性格养成 |
+| [src/Animation](src/Animation/) | 图集加载、动画播放和角色绘制 |
+| [src/Play](src/Play/) | 游戏选择框、接住小鸡毛和[桌面跑酷](src/Play/Runner/) |
+| [src/Food](src/Food/) · [src/Dining](src/Dining/) · [src/Kitchen](src/Kitchen/) | 食物库存与喂食、食物篮界面、烹饪与食谱 |
+| [src/Travel](src/Travel/) | 探险、旅行手帐和宝物领取 |
+| [art](art/) · [assets](assets/) | 美术源稿和程序运行时使用的图集 |
+| [tests](tests/) · [tools](tools/) | 回归测试、编译脚本和素材制作工具 |
+| [docs](docs/) | [玩法手册](docs/guide.md)、[动画资源说明](docs/assets.md)和项目配图 |

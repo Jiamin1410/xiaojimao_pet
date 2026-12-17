@@ -169,4 +169,4 @@
 
 先在托盘菜单退出小鸡毛，再备份程序旁边的 `pet-state.txt`。完整解压新版本，把备份放到新程序旁边，最后启动。旧存档里的属性、旅行和收藏会保留。没有记录过的性格和互动数据会从此后开始积累。
 
-[返回项目首页](../README.md) · [动画资源说明](../ASSETS.md) · [六组性格动作图集](../art/personality/README.md)
+[返回项目首页](../README.md) · [动画资源说明](assets.md) · [六组性格动作图集](../art/personality/README.md)
