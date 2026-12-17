@@ -1,0 +1,22 @@
+# Local pet progress and diagnostics
+pet-state.txt
+pet-state.txt.tmp
+crash.log
+
+# Keep only the shipping executable
+*.exe
+!/XiaoJiMao.personality.exe
+*.pdb
+backups/
+qa-build.ps1
+checkpoints/
+/*Demo/
+
+# Reproducible art exports
+/art/**/*.gif
+/art/expedition/comparison.png
+/art/*/icons/
+/art/*/catalog.png
+/art/treasures/overhead.png
+/art/personality/overview.png
+/art/personality/pairs.png
