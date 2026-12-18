@@ -29,6 +29,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             Physics();
             Poses(assets);
             Integration(assets);
+            Terrain(assets);
         }
         static Race Start(int seed,double width)
         {
@@ -245,6 +246,87 @@ namespace XiaoJiMaoDesktopPet.Catch
             for(int i=0;i<count*120;i++)if(a[ay*120+i]!=b[by*120+i])return false;
             return true;
         }
+        static void Terrain(AssetManager assets)
+        {
+            var order=new[]{Zone.Grove,Zone.Maple,Zone.Snow,Zone.Dune,Zone.Crater};
+            Tests.Check(World.Maps.Length==order.Length,"five runner terrains");
+            for(int i=0;i<order.Length;i++)
+            {
+                double end=(i+1)*60;
+                var middle=World.Locate(World.DistanceAt(end-5));
+                Tests.Check(middle.Here==order[i] && middle.Next==order[(i+1)%order.Length] &&
+                    Math.Abs(middle.Blend()-.5)<1e-8,"halfway through transition "+order[i]);
+                Tests.Check(World.Locate(middle.End-.01).Here==middle.Here &&
+                    World.Locate(middle.End).Here==middle.Next,"gate skin at terrain boundary "+order[i]);
+                foreach(Hazard kind in Enum.GetValues(typeof(Hazard)))
+                {
+                    if(kind==Hazard.Bird)continue;
+                    var original=TrailArt.Blocks[(int)kind];
+                    var block=Obstacles.Blocks[i,(int)kind];
+                    Tests.Check(block.IsFrozen && block.PixelWidth==original.PixelWidth &&
+                        block.PixelHeight==original.PixelHeight,"obstacle dimensions "+order[i]+"/"+kind);
+                }
+                for(int wing=0;wing<4;wing++)Tests.Check(Obstacles.Fliers[i,wing].IsFrozen,"cached flying obstacle");
+            }
+
+            var random=new Random(10);
+            var v=new RunSurface(assets,random,new Round(random,1440,500));
+            v.Menu.Activate(Button.Play);v.Menu.Advance(.5);
+            v.KeyDownGame(Key.Right);v.Menu.Advance(.3);v.KeyDownGame(Key.Enter);
+            for(int i=0;i<=120;i++)v.Frame(i/60.0);
+            Layout(v);
+            var track=(RunLayers)VisualTreeHelper.GetChild(v,0);
+            var pose=track.Pose;
+            var digit=track.Score.Children[0];
+            var r=v.Race;
+            double now=2;
+            v.KeyDownGame(Key.Space);v.KeyUpGame(Key.Space);v.Frame(now);
+            var sky=new int[(int)v.Width];
+            int crossings=0,blending=0;
+            var last=Zone.Grove;
+            for(int i=1;i<=361*60 && crossings<6;i++)
+            {
+                Steer(r);
+                v.Frame(now+=1.0/60);
+                if(r.Mode!=RunMode.Running)throw new Exception("terrain run interrupted at "+r.Time);
+                var section=World.Locate(v.Scroll);
+                if(section.Blend()>0)blending++;
+                if(i%(5*60)==0)
+                {
+                    // The top of the sun stays clear of clouds and volcanic smoke.
+                    var image=(ImageDrawing)track.Backdrop.Drawing.Children[0];
+                    var source=(BitmapSource)image.ImageSource;
+                    source.CopyPixels(new Int32Rect(0,13,sky.Length,1),sky,sky.Length*4,0);
+                    Tests.Check(sky[0]==0 && sky[(int)Math.Round(v.Width*.536)]==unchecked((int)0xFFFFE67B),
+                        "transparent sky with fixed sun in "+section.Here);
+                }
+                if(section.Here!=last)
+                {
+                    crossings++;
+                    Tests.Check(section.Here==order[crossings%order.Length] &&
+                        Math.Abs(r.Time-crossings*60)<.04,"60 seconds per terrain");
+                    Tests.Check(Math.Abs(blending-600)<=1,"10 seconds per transition");
+                    Tests.Check(track.Pose==pose && track.Score.Children[0]==digit &&
+                        track.LastScore==r.Score && track.Obstacles.Children.Count<=12,"preserve runner layers");
+                    Tests.Check(track.Ground.ContentBounds.Left==0 && track.Ground.ContentBounds.Right==v.Width &&
+                        track.Ground.ContentBounds.Top==v.Floor,"continuous road at boundary");
+                    blending=0;last=section.Here;
+                }
+                if(i==55*60)
+                {
+                    double frozen=v.Scroll;
+                    v.Deactivate();v.Frame(now+=30);
+                    Tests.Check(v.Scroll==frozen && !v.Live,"pause during transition");
+                    v.KeyDownGame(Key.P);v.Frame(now);
+                }
+            }
+            Tests.Check(crossings==6 && r.Speed==Race.MaxSpeed,"cycle at top speed");
+            for(int i=0;i<360 && v.Live;i++)v.Frame(now+=1.0/60);
+            int best=r.Best;
+            v.KeyDownGame(Key.Space);
+            Tests.Check(r.Mode==RunMode.Running && r.Best==best && best>0 && v.Scroll==0 &&
+                World.Locate(v.Scroll).Here==Zone.Grove,"retry from first terrain with record");
+        }
         static void Integration(AssetManager assets)
         {
             var random=new Random(8);
@@ -267,8 +349,9 @@ namespace XiaoJiMaoDesktopPet.Catch
             double firstX=first.Offset.X;
             Tests.Check(track.Ground.ContentBounds.Top==v.Floor && track.Ground.ContentBounds.Bottom==v.Height,
                 "flat grass stays below feet");
-            Tests.Check(VisualTreeHelper.HitTest(v.Host,new Point(400,v.Floor-2))==null &&
-                VisualTreeHelper.HitTest(v.Host,new Point(400,v.Floor+2))!=null,"clear desktop above the track");
+            Tests.Check(VisualTreeHelper.HitTest(v.Host,new Point(400,v.Floor-315))==null &&
+                VisualTreeHelper.HitTest(v.Host,new Point(400,v.Floor-2))!=null &&
+                VisualTreeHelper.HitTest(v.Host,new Point(400,v.Floor+2))!=null,"clear sky above clickable terrain and track");
             var sign=new Point(r.X+62,v.Floor-157);
             Tests.Check(VisualTreeHelper.HitTest(v.Host,sign)!=null,"visible flag control");
             v.Press(sign);v.Frame(t);v.Frame(t+=.3);

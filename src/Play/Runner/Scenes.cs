@@ -5,7 +5,7 @@ using System.Windows.Media.Imaging;
 
 namespace XiaoJiMaoDesktopPet.Catch
 {
-    internal sealed class RunSprite : DrawingVisual
+    internal class RunSprite : DrawingVisual
     {
         int frame=int.MinValue;
         internal bool Change(int next)
@@ -16,17 +16,74 @@ namespace XiaoJiMaoDesktopPet.Catch
         }
     }
 
+    // The live counter and pose only change their image. Keep the drawing
+    // commands attached to the same visual throughout the round.
+    internal sealed class ImageSlot : DrawingVisual
+    {
+        readonly ImageDrawing image=new ImageDrawing();
+        internal ImageSlot(Rect bounds)
+        {
+            image.Rect=bounds;
+            using(var canvas=RenderOpen())canvas.DrawDrawing(image);
+        }
+        internal void Set(BitmapSource source)
+        {
+            if(image.ImageSource!=source)image.ImageSource=source;
+        }
+    }
+
+    internal sealed class HurdleLayer : ContainerVisual
+    {
+        sealed class Slot : RunSprite
+        {
+            internal Gate Owner;
+            internal bool Seen;
+        }
+        internal RunSprite For(Gate gate)
+        {
+            Slot free=null;
+            for(int i=0;i<Children.Count;i++)
+            {
+                var slot=(Slot)Children[i];
+                if(slot.Owner==gate){slot.Seen=true;return slot;}
+                if(slot.Owner==null)free=slot;
+            }
+            if(free==null){free=new Slot();Children.Add(free);}
+            free.Owner=gate;free.Seen=true;
+            return free;
+        }
+        internal void Recycle()
+        {
+            for(int i=0;i<Children.Count;i++)
+            {
+                var slot=(Slot)Children[i];
+                if(!slot.Seen && slot.Owner!=null)
+                {
+                    slot.Owner=null;
+                    slot.Offset=new Vector(-160,0);
+                }
+                slot.Seen=false;
+            }
+        }
+    }
+
     internal sealed class RunLayers : ContainerVisual
     {
-        internal readonly ContainerVisual Obstacles=new ContainerVisual();
+        internal readonly HurdleLayer Obstacles=new HurdleLayer();
+        internal readonly Panorama.Layer Backdrop=new Panorama.Layer();
+        internal readonly RunSprite Badge=new RunSprite();
         internal readonly RunSprite Ground=new RunSprite(), Flag=new RunSprite(), Shadow=new RunSprite(),
-            Dust=new RunSprite(), Pet=new RunSprite(), Panel=new RunSprite(), Score=new RunSprite(),
+            Dust=new RunSprite(), Panel=new RunSprite(),
             Keys=new RunSprite(), Sign=new RunSprite();
+        internal readonly ContainerVisual Score=new ContainerVisual(),Pet=new ContainerVisual();
+        internal ImageSlot Pose;
+        internal ScaleTransform Flip;
+        internal int LastScore=-1;
         internal RunLayers()
         {
-            Children.Add(Ground); Children.Add(Obstacles); Children.Add(Flag);
+            Children.Add(Backdrop); Children.Add(Ground); Children.Add(Obstacles); Children.Add(Flag);
             Children.Add(Shadow); Children.Add(Dust); Children.Add(Pet);
-            Children.Add(Panel); Children.Add(Score); Children.Add(Keys); Children.Add(Sign);
+            Children.Add(Panel); Children.Add(Score); Children.Add(Badge); Children.Add(Keys); Children.Add(Sign);
         }
     }
 
@@ -41,35 +98,46 @@ namespace XiaoJiMaoDesktopPet.Catch
             Picture(bitmap,x,bottom-bitmap.PixelHeight*scale,bitmap.PixelWidth*scale,bitmap.PixelHeight*scale);
             if(flip)dc.Pop();
         }
+        // WPF can allocate a full render target for each PushOpacity group,
+        // even when the only thing inside it is a few pixels of dust.
+        static readonly Brush ShadeInk=ShadowBrush();
+        static Brush ShadowBrush()
+        {
+            var b=new SolidColorBrush(Color.FromArgb(87,0x43,0x27,0x35));
+            b.Freeze();return b;
+        }
         void Shade(double x,double floor,double width)
         {
-            dc.PushOpacity(.34);
-            Slice(Math.Round(x-width/2),floor-4,width,8,Cocoa,3);
-            dc.Pop();
+            double left=Math.Round(x-width/2);
+            dc.DrawRectangle(ShadeInk,null,new Rect(left,floor-1,width,2));
+            dc.DrawRectangle(ShadeInk,null,new Rect(left+3,floor-4,width-6,3));
+            dc.DrawRectangle(ShadeInk,null,new Rect(left+3,floor+1,width-6,3));
+        }
+        static readonly BitmapSource[] Puffs=MakeDust();
+        static BitmapSource[] MakeDust()
+        {
+            var tiles=new BitmapSource[65];
+            for(int i=0;i<tiles.Length;i++)
+            {
+                int k=(int)Math.Round(5*i/64.0)+1,w=2*k+2,h=k+2;
+                int alpha=(int)Math.Round(255*.85*i/64)<<24;
+                int[] data=new int[w*h];
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+                    data[y*w+x]=alpha|(x==0 || y==0 || x==w-1 || y==h-1?0x9C563B:0xFFE29D);
+                tiles[i]=BitmapSource.Create(w,h,96,96,PixelFormats.Bgra32,null,data,w*4);
+                tiles[i].Freeze();
+            }
+            return tiles;
         }
         void Dust(double x,double y,double step,bool flip)
         {
             for(int i=0;i<5;i++)
             {
                 double age=(step*.011+i*.2)%1;
-                double k=Math.Round(5*(1-age))+1;
+                var puff=Puffs[(int)Math.Round((1-age)*64)];
                 double left=Math.Round(x+(flip?1:-1)*(39+age*57)),top=y-5-Math.Round(age*(10+i*3));
-                dc.PushOpacity(.85*(1-age));
-                Box(left-1,top-1,2*k+2,k+2,0x9C563B);
-                Box(left,top,2*k,k,0xFFE29D);
-                dc.Pop();
+                dc.DrawImage(puff,new Rect(left-1,top-1,puff.PixelWidth,puff.PixelHeight));
             }
-        }
-        void GrassTrack(RunSurface v,double progress)
-        {
-            double radius=v.Width*progress;
-            double x=Math.Max(0,v.FlagX-radius),end=Math.Min(v.Width,v.FlagX+radius);
-            double w=end-x, y=v.Floor;
-            if(w<=0)return;
-            Box(x,y,w,10,0x382535);
-            Box(x,y+2,w,2,0xA6E45E);
-            Box(x,y+4,w,2,0x59B25A);
-            Box(x,y+6,w,2,0xAE7149);
         }
         void ArrowKey(double x,double y,bool down,double size)
         {
@@ -111,6 +179,22 @@ namespace XiaoJiMaoDesktopPet.Catch
                 value/=10;
             }
         }
+        void LiveCounter(RunLayers layer,int value,int digits,double x,double y)
+        {
+            if(layer.LastScore==value)return;
+            var slots=layer.Score.Children;
+            bool resized=slots.Count!=digits;
+            while(slots.Count>digits)slots.RemoveAt(slots.Count-1);
+            while(slots.Count<digits)
+                slots.Add(new ImageSlot(new Rect(Math.Round(x+slots.Count*16-7),Math.Round(y),14,21)));
+            int prev=layer.LastScore;
+            layer.LastScore=value;
+            for(int i=digits-1;i>=0 && (resized || value!=prev);i--)
+            {
+                ((ImageSlot)slots[i]).Set(TrailArt.Digits[value%10]);
+                value/=10;prev/=10;
+            }
+        }
         int ScoreDigits(int score)
         {
             int digits=5;
@@ -127,27 +211,27 @@ namespace XiaoJiMaoDesktopPet.Catch
             int digits=ScoreDigits(v.Race.Score);
             ScorePanel(v,digits);
             Counter(v.Race.Score,digits,v.HudLeft+59,v.HudY+10);
+            RouteBadge(v,World.Locate(v.Scroll));
             RunControls(v);
         }
 
-        void Hurdle(Hazard kind,double x,double y,int wing)
+        void Hurdle(Zone zone,Hazard kind,double x,double y,int wing)
         {
             if(kind==Hazard.Bird)
             {
-                for(int i=0;i<3;i++)Box(x+34+i*5,y+i*8-8,12+(i%2)*8,3,0xCBEFFF);
-                PaintSprite(Art.Flight[wing],x,y+30,2.5,true);
+                for(int i=0;i<3;i++)Box(x+34+i*5,y+i*8-8,12+(i%2)*8,3,World.Maps[(int)zone].Gleam);
+                PaintSprite(Obstacles.Fliers[(int)zone,wing],x,y+30,2.5,true);
             }
             else
             {
                 Shade(x,y,kind==Hazard.Pool?110:69);
-                PaintSprite(TrailArt.Blocks[(int)kind],x,y+2,3);
+                PaintSprite(Obstacles.Blocks[(int)zone,(int)kind],x,y+2,3);
             }
         }
-        void Hurdles(RunSurface v,ContainerVisual obstacles=null)
+        void Hurdles(RunSurface v,HurdleLayer obstacles=null)
         {
             var r=v.Race;
             double clock=r.Time+(r.Mode==RunMode.Ready?r.Age:0);
-            int count=0;
             foreach(var g in r.Gates)
             {
                 double x=Math.Round(r.X+g.At-v.Scroll);
@@ -160,21 +244,25 @@ namespace XiaoJiMaoDesktopPet.Catch
                     if(wing>3)wing=6-wing;
                     y=Math.Round(y-Race.BirdHeight+2*Math.Sin(clock*5));
                 }
-                if(obstacles==null) { Hurdle(g.Kind,x,y,wing); continue; }
+                // A gate belongs to its own stretch of road throughout its life.
+                var zone=World.Locate(g.At).Here;
+                if(obstacles==null) { Hurdle(zone,g.Kind,x,y,wing); continue; }
                 // A moving obstacle only needs a new offset. Repaint its
                 // local artwork when its kind or animation frame changes.
-                if(count==obstacles.Children.Count)obstacles.Children.Add(new RunSprite());
-                var sprite=(RunSprite)obstacles.Children[count++];
+                var sprite=obstacles.For(g);
                 sprite.Offset=new Vector(x,y);
-                if(sprite.Change((int)g.Kind*4+wing))
-                    using(dc=sprite.RenderOpen())Hurdle(g.Kind,0,0,wing);
+                if(sprite.Change((int)zone*32+(int)g.Kind*4+wing))
+                    using(dc=sprite.RenderOpen())Hurdle(zone,g.Kind,0,0,wing);
             }
-            if(obstacles!=null)
-                while(obstacles.Children.Count>count)obstacles.Children.RemoveAt(obstacles.Children.Count-1);
+            if(obstacles!=null)obstacles.Recycle();
         }
 
 
         BitmapSource crouch;
+        internal void WarmUpRunner()
+        {
+            CrouchPose();
+        }
         BitmapSource CrouchPose()
         {
             if(crouch!=null)return crouch;
@@ -220,7 +308,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         {
             var r=v.Race;
             bool ready=r.Mode==RunMode.Ready, paused=r.Mode==RunMode.Paused;
-            if(layer.Ground.Change(0))using(dc=layer.Ground.RenderOpen())GrassTrack(v,1);
+            UpdateWorld(v,layer);
             Hurdles(v,layer.Obstacles);
 
             double flagX=Math.Round(v.FlagX-v.Scroll);
@@ -237,19 +325,21 @@ namespace XiaoJiMaoDesktopPet.Catch
             if(layer.Dust.Change(dust))
                 using(dc=layer.Dust.RenderOpen())if(dust>=0)Dust(r.X,v.Floor,v.Scroll,false);
             var walk=assets["Walk"];
-            int pose=ready ? -2 : r.Low ? -1 : walk.FrameIndex(r.WalkTime%walk.Duration);
-            if(layer.Pet.Change(pose))
-                using(dc=layer.Pet.RenderOpen())
-                {
-                    if(ready)Dog("Idle",0,r.X,v.Floor,DogSize,0);
-                    else Walk(r.X,v.Floor,r.WalkTime,true,r.Low);
-                }
+            if(layer.Pose==null)
+            {
+                layer.Pose=new ImageSlot(new Rect(Math.Round(r.X-DogSize/2),
+                    Math.Round(v.Floor-assets.Anchor.Y*DogSize/assets.Cell),DogSize,DogSize));
+                layer.Flip=new ScaleTransform(-1,1,Math.Round(r.X),0);layer.Flip.Freeze();
+                layer.Pet.Children.Add(layer.Pose);
+            }
+            var flip=!ready && walk.MirrorRight?layer.Flip:null;
+            if(layer.Pet.Transform!=flip)layer.Pet.Transform=flip;
+            layer.Pose.Set(ready?assets["Idle"].Frames[0]:r.Low?crouch:walk.Frames[walk.FrameIndex(r.WalkTime%walk.Duration)]);
             layer.Pet.Offset=new Vector(0,-lift);
 
             int digits=ScoreDigits(r.Score);
             if(layer.Panel.Change(digits))using(dc=layer.Panel.RenderOpen())ScorePanel(v,digits);
-            if(layer.Score.Change(r.Score))
-                using(dc=layer.Score.RenderOpen())Counter(r.Score,digits,v.HudLeft+59,v.HudY+10);
+            LiveCounter(layer,r.Score,digits,v.HudLeft+59,v.HudY+10);
             int controls=(int)v.Hover*8+(r.Held?1:0)+(r.Down?2:0)+(ready||paused?4:0);
             if(layer.Keys.Change(controls))using(dc=layer.Keys.RenderOpen())RunControls(v);
             if(layer.Sign.Change((int)r.Mode))
@@ -284,7 +374,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             double u=v.IntroProgress,drop=Ease((u-.06)/.55),run=Ease((u-.11)/.72);
             double scale=1/v.TrackScale;
             TrackBar(v,1-Ease((u-.03)/.24),true);
-            GrassTrack(v,Ease((u-.47)/.46));
+            Landscape(v,Ease((u-.38)/.52));
             double flagX=(BarX+ChoiceIconX)*scale*(1-drop)+v.FlagX*drop;
             double flagY=(BarY+32)*scale*(1-drop)+(v.Floor+2)*drop-62*Math.Sin(drop*Math.PI);
             StartFlag(v,flagX,flagY,.55*scale*(1-drop)+3*drop,r.Age);
@@ -335,7 +425,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         {
             var r=v.Race;
             double u=Clamp(r.Age/.72),p=Ease(u/.86);
-            GrassTrack(v,1-Ease(u/.58));
+            Landscape(v,1-Ease(u/.58));
             double x=r.ReturnX+(r.Origin-r.ReturnX)*p;
             double bottom=game.Ground/v.TrackScale*p+(v.Floor-r.ReturnY)*(1-p);
             double size=1-p+p/v.TrackScale;
@@ -353,7 +443,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             else if(r.Mode==RunMode.Closing)Fold(view);
             else
             {
-                GrassTrack(view,1);
+                Landscape(view,1);
                 if(r.Mode==RunMode.Impact && r.Age<.35)
                 {
                     dc.PushOpacity(1-Ease(r.Age/.35));

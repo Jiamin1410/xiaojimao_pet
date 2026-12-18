@@ -15,6 +15,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         internal readonly Board Menu;
         internal readonly Grid Host;
         readonly VisualCollection visuals;
+        readonly FrameClock pacing=new FrameClock();
         RunLayers track;
         protected override int VisualChildrenCount { get { return visuals==null ? 0 : visuals.Count; } }
         protected override Visual GetVisualChild(int index) { return visuals[index]; }
@@ -86,6 +87,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             Host.Children.Add(Menu); Host.Children.Add(this);
             Visibility=Visibility.Collapsed;
             RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.NearestNeighbor);
+            RenderOptions.SetEdgeMode(this,EdgeMode.Aliased);
             Menu.Games.Register("桌面跑酷",TrailArt.Flag[0],EnterRace);
             Menu.Changed+=Notify;
             MouseMove+=delegate(object sender,MouseEventArgs e) {
@@ -110,6 +112,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         {
             exitAfterClose=false;
             Race.Prepare(Width,Home.StartX/TrackScale);
+            Menu.WarmUpRunner();
             Menu.Visibility=Visibility.Collapsed;
             Visibility=Visibility.Visible;
             remaining=0;
@@ -150,6 +153,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         }
         internal void ResetClock()
         {
+            pacing.Reset();
             last=double.NaN;
             period=deferred=0;
             Menu.ResetClock();
@@ -173,6 +177,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         {
             if(!Active) { Menu.RenderFrame(now); return; }
             if(!Live)return;
+            if(Race.Mode==RunMode.Running)now=pacing.Sample(now);
             if(double.IsNaN(last) || now<last) { last=now; return; }
             if(now==last)return;
             remaining+=FrameDelta(now-last); last=now;
