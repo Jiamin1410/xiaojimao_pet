@@ -27,7 +27,9 @@ namespace XiaoJiMaoDesktopPet
             "咬一口，咔嚓！","喝完会有一圈白胡子。","草莓尖尖给你，我吃剩下的。",
             "我可以把这根骨头埋起来吗？","隔着背包都能闻到香味！","奶油沾到鼻尖上啦。",
             "一小勺就很甜啦。","刚才我是不是变色了？","肚子里也亮起小星星啦！",
-            "软软的蛋黄最香啦。","一粒米也没落下！","土豆绵绵的，好暖和。","闻到小溪的味道啦。","再来一小块奶酪吧！"
+            "软软的蛋黄最香啦。","一粒米也没落下！","土豆绵绵的，好暖和。","闻到小溪的味道啦。","再来一小块奶酪吧！",
+            "粉色那颗有花香！","鼻尖冰冰的，嘴里甜甜的。","咔嚓！尾巴也脆脆的。",
+            "剥开还有热气呢。","轻轻戳一下，蛋黄就流出来啦。","咬到一颗流星！","小白教我剥成一朵小花。"
         };
         // Corresponds to the six traits in Personality. Each food keeps its first rolled taste.
         static readonly int[][] Favourites={
@@ -141,16 +143,29 @@ namespace XiaoJiMaoDesktopPet
             return false;
         }
 
-        internal int[] BringHome(DateTime startedUtc,bool foodie,int harvest=0)
+        internal int[] BringHome(DateTime startedUtc,bool foodie,int harvest=0,Destination route=null)
         {
             var rng=new Random(seed ^ startedUtc.Ticks.GetHashCode());
             var items=new int[Count];
-            int portions=rng.Next(2,5);
-            for(int j=0;j<portions;j++) items[Pick(rng,FoodCatalog.Common)]++;
-            if(rng.Next(100)<60) items[Pick(rng,FoodCatalog.Rare)]++;
-            if(rng.Next(100)<15) items[Pick(rng,FoodCatalog.Epic)]++;
-            if(rng.Next(100)<3) items[11]++;
-            if(rng.Next(100)<45)items[15]++;
+            if(route!=null && route.HasCard)
+            {
+                items[route.Specialty]=rng.Next(1,3);
+                var supplies=FoodCatalog.Common.Where(i=>i!=route.Specialty).ToArray();
+                int portions=rng.Next(1,3);
+                for(int j=0;j<portions;j++) items[Pick(rng,supplies)]++;
+                if(rng.Next(100)<30) items[route.Snack]++;
+                if(rng.Next(100)<3) items[11]++;
+            }
+            else
+            {
+                int portions=rng.Next(2,5);
+                for(int j=0;j<portions;j++) items[Pick(rng,FoodCatalog.Common)]++;
+                if(rng.Next(100)<60) items[Pick(rng,FoodCatalog.Rare)]++;
+                if(rng.Next(100)<15) items[Pick(rng,FoodCatalog.Epic)]++;
+                if(rng.Next(100)<3) items[11]++;
+                if(rng.Next(100)<45)items[15]++;
+                if(route!=null) items[route.Specialty]++;
+            }
             if(foodie)items[Pick(rng,rng.Next(2)==0?FoodCatalog.Common:FoodCatalog.Rare)]++;
             for(int j=0;j<(harvest==3?1:harvest);j++) items[Pick(rng,FoodCatalog.Common)]++;
             if(harvest==3)items[Pick(rng,FoodCatalog.Rare)]++;
@@ -275,7 +290,9 @@ namespace XiaoJiMaoDesktopPet
             lines.Add("FoodTasted="+string.Join(",",tasted));
             if(tastes!=null) lines.Add("FoodTaste="+string.Join(",",tastes.Select(t=>(int)t)));
             lines.Add("FoodRefused="+(refused?1:0));
-            lines.Add("FoodLast="+last);
+            // Store dishes separately so future food additions won't shift their IDs.
+            if(last>=Count) lines.Add("LastDish="+(last-Count));
+            else lines.Add("LastSnack="+last);
             lines.Add("FoodStreak="+streak);
         }
 
@@ -311,7 +328,10 @@ namespace XiaoJiMaoDesktopPet
             if(key=="FoodDay" && value>0 && value<=Day(DateTime.MaxValue)) claimedDay=value;
             if(key=="FoodCookingParcel") claimedCookingParcel=value==1;
             if(key=="FoodRefused") refused=value==1;
-            if(key=="FoodLast" && value>=-1 && value<Count+Kitchen.Cooking.Dishes.Length) last=value;
+            if(key=="FoodLast" && value>=-1 && value<FoodCatalog.FirstTravelSnack+Kitchen.Cooking.Dishes.Length)
+                last=value<FoodCatalog.FirstTravelSnack?value:Count+value-FoodCatalog.FirstTravelSnack;
+            if(key=="LastDish" && value>=0 && value<Kitchen.Cooking.Dishes.Length) last=Count+value;
+            if(key=="LastSnack" && value>=-1 && value<Count) last=value;
             if(key=="FoodStreak" && value>=0 && value<=5) streak=value;
         }
     }

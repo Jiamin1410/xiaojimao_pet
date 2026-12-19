@@ -1,6 +1,6 @@
 # 小鸡毛的探险宝物
 
-运行时头顶宝物和百宝箱共用这套[透明图集](treasures.png)，浮动、星光和领取时的光点由 [TreasureReward](../../src/Travel/TreasureIcon.cs) 绘制。宝物本体不包含宠物、文字、光效或背景。
+头顶宝物和印章册共用纪念品图标。编号 0～10 来自这套[透明图集](treasures.png)，编号 11～27 由 [TravelSprite.cs](../../src/Travel/TravelSprite.cs) 绘制。浮动、星光和领取时的光点由 [TreasureReward](../../src/Travel/TreasureIcon.cs) 绘制。
 
 透明图集共 4 列、3 行，每格 48×48 像素，图案最长边为 40 像素。按 Expedition.Names 的索引从零开始，按行排列。绘制时建议使用最近邻采样。
 

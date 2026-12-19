@@ -127,7 +127,8 @@ namespace XiaoJiMaoDesktopPet
                 Advance(walking,19);
                 Check(walking.State==PetMode.Idle&&walking.Velocity==0,"walk returns to idle");
 
-                PetBehaviorController waking=NewBehavior(assets);
+                var sleeper=new PetAttributes();
+                PetBehaviorController waking=NewBehavior(assets,sleeper);
                 waking.Sleep();
                 Advance(waking,7,true);
                 Check(waking.Animation=="Sleep","sleep is allowed with toolbar active");
@@ -141,6 +142,11 @@ namespace XiaoJiMaoDesktopPet
                 waking.Interact("Petting",0);
                 Advance(waking,20,true);
                 Check(waking.State==PetMode.Idle,"continuous strokes do not restart a playing clip");
+                Check(sleeper.Personality.Score(Trait.Sleepy)==0,"interrupted sleep doesn't train sleepy");
+                waking.Sleep();Advance(waking,1600,true);
+                Check(sleeper.Personality.Score(Trait.Sleepy)==1,"natural waking trains sleepy");
+                waking.Sleep();Advance(waking,1600,true);
+                Check(sleeper.Personality.Score(Trait.Sleepy)==1,"sleep lessons respect the cooldown");
 
                 PetBehaviorController timed=NewBehavior(assets);
                 timed.Interact("Feed",0);
@@ -187,6 +193,7 @@ namespace XiaoJiMaoDesktopPet
                 loaded=PetAttributes.Load(temporary);Check(loaded.Hunger>=0&&loaded.Hunger<=100&&loaded.Energy==50&&loaded.Affection==0&&double.IsNaN(loaded.Left),"invalid save values bounded");
                 Check(!loaded.Trip.Away && loaded.Trip.Last==Expedition.None && loaded.Trip.Counts.Sum()==0,"legacy save starts at home");
                 CheckExpedition(temporary);
+                JournalTests.Run(temporary);
                 CheckPersonalitySave(temporary);
                 FoodTests.Run(temporary);
                 KitchenTests.Run(temporary);

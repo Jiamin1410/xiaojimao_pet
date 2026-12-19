@@ -55,7 +55,7 @@ namespace XiaoJiMaoDesktopPet
             book.Activate();
         }
 
-        private void ChangeTrip(bool recall)
+        private void ChangeTrip(bool recall,Destination route)
         {
             if(reward.Active && !state.Trip.HasGift) TickGift();
             if(crossing || Playing || (reward.Active && !state.Trip.HasGift) || controller.IsFalling || controller.Mouse.Current!=Gesture.None)
@@ -72,7 +72,7 @@ namespace XiaoJiMaoDesktopPet
             }
             if(recall) {ReturnHome(true);return;}
             double curiosity=state.Curiosity;
-            if(!state.Trip.Start(state,DateTime.UtcNow,new Random())) return;
+            if(route==null || !state.Trip.Start(state,DateTime.UtcNow,new Random(),route)) return;
             if(!state.Save(stateFile))
             {
                 state.Trip.CancelUnsavedStart();
@@ -84,7 +84,7 @@ namespace XiaoJiMaoDesktopPet
             BeginCrossing();
             var p=state.Personality;
             string bye=p.Has(Trait.Clingy)?"我会想你的！":p.Has(Trait.Proud)?"我就随便逛逛。":p.Has(Trait.Sleepy)?"先伸个懒腰……":"我出发啦！";
-            Say(bye+state.Trip.DueUtc.ToLocalTime().ToString("HH:mm")+" 见～");
+            Say("去"+route.Name+"啦！"+bye+state.Trip.DueUtc.ToLocalTime().ToString("HH:mm")+" 见～");
         }
 
         private void BeginCrossing()
@@ -181,15 +181,21 @@ namespace XiaoJiMaoDesktopPet
             int id=state.Trip.Last;
             if(!state.Trip.Claim(delegate { return state.Save(stateFile); }))
             {
-                Say("百宝箱没存好，礼物还在，再点一次试试～",6);
+                Say("旅行手帐没存好，礼物还在，再点一次试试～",6);
                 return;
             }
             reward.Collect(controller.Time);
-            RefreshProfile();
+            RefreshStatus();
             tray.Text="小鸡毛桌面宠物";
             if(book!=null) book.Refresh();
             controller.Act("Petting",0);
-            string thank=state.Personality.Has(Trait.Proud)?"特意给你找的，才不是顺手呢！":"已收入百宝箱！";
+            string thank=state.Personality.Has(Trait.Proud)?"特意给你找的，才不是顺手呢！":"已收入旅行手帐！";
+            if(state.Trip.LastRoute!=null && state.Trip.LastRoute.IsCape)
+            {
+                int visits=state.Trip.Record(state.Trip.LastRoute).Visits;
+                if(visits==1 || visits==10) thank="小白寄来的信收进印章册啦！";
+                if(visits==5) thank="翻开风铃花岬，看看我和小白的合影！";
+            }
             Say(thank+"\n"+Expedition.Stories[id],7);
             homecomingUntil=DateTime.UtcNow.AddSeconds(16);
         }
@@ -226,7 +232,8 @@ namespace XiaoJiMaoDesktopPet
         {
             root.Visibility=Visibility.Collapsed;
             StopFrameSource();
-            tray.Text="小鸡毛探险中 · "+state.Trip.DueUtc.ToLocalTime().ToString("M/d HH:mm")+" 回家";
+            tray.Text="小鸡毛探险中 · "+(state.Trip.Route==null?"":state.Trip.Route.Name+" · ")+
+                state.Trip.DueUtc.ToLocalTime().ToString("M/d HH:mm")+" 回家";
             tripTimer.Start();
         }
 

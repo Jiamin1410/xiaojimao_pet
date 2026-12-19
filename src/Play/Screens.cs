@@ -9,9 +9,8 @@ namespace XiaoJiMaoDesktopPet.Catch
     internal sealed partial class Board
     {
         const int DogSize=120;
-        static readonly BitmapSource[] Icons={new Sign().Draw(0),new Sign().Draw(10),new Sign().Draw(11)};
-        static readonly string[] Names={"喂食","玩耍","状态"};
-        static readonly int[] Fills={0xFFE9B6,0xFFE2DC,0xF7EFD9};
+        static readonly BitmapSource[] Icons=Array.ConvertAll(ShortcutBar.Icons,id=>new Sign().Draw(id));
+        static readonly Button[] Shortcuts={Button.Feed,Button.Play,Button.Travel,Button.Stats};
 
         static double Clamp(double t) { return Math.Max(0,Math.Min(1,t)); }
         static double Ease(double t) { t=Clamp(t); return t*t*(3-2*t); }
@@ -77,7 +76,8 @@ namespace XiaoJiMaoDesktopPet.Catch
             dc.Pop(); dc.Pop(); dc.Pop();
         }
 
-        // The gaps stay fixed as the side tiles contract and the centre expands.
+        // Fold the suitcase into the expanding game selector. The final three
+        // controls keep the picker's existing positions and hit targets.
         // y=48 is the lower edge of the original toolbar, anchored above the pet.
         void Bar(double amount,bool lifting)
         {
@@ -87,10 +87,12 @@ namespace XiaoJiMaoDesktopPet.Catch
             double press=Math.Sin(Math.PI*Clamp(p/.36));
             double settle=3.2*Math.Sin(Math.PI*Clamp((p-.49)/.51));
             double h=48+6*t+settle, y=48-h/2;
-            double half=135-3*t+settle;
-            double middle=82+82*t+2*settle;
-            double side=half-12-middle/2;
+            double half=ShortcutBar.Width*.5*(1-t)+132*t+settle;
+            double middle=ShortcutBar.Tile*(1-t)+164*t+2*settle;
+            double gap=ShortcutBar.Gap*(1-t)+5*t;
             double old=1-Ease((p-.055)/.46), fresh=Ease((p-.29)/.54);
+            double extra=ShortcutBar.Step*old;
+            double side=half-ShortcutBar.Inset-gap-(middle+extra)/2;
             dc.PushOpacity(amount);
             dc.PushTransform(new TranslateTransform(BarX,BarY+12*(1-amount)));
             dc.PushTransform(new ScaleTransform(1-(lifting ? .40 : .16)*(1-amount),.84+.16*amount,0,48));
@@ -98,30 +100,33 @@ namespace XiaoJiMaoDesktopPet.Catch
             Capsule(-half,51-h,2*half,h,0x735244,22+t*4,false);
             dc.Pop();
             Capsule(-half,48-h,2*half,h,0xFFFDF7,22+4*t,true);
-            for(int i=0;i<3;i++)
+            for(int i=0;i<Shortcuts.Length;i++)
             {
-                int sign=i-1;
-                double x=sign*(middle/2+5+side/2);
-                double w=i==1 ? middle : side;
+                if(i==2 && old<=0)continue;
+                double right=half-ShortcutBar.Inset-side/2;
+                double x=i==0 ? -right : i==1 ? -extra/2 : i==2 ? middle/2+gap-ShortcutBar.Gap*old/2 : right;
+                double w=i==1 ? middle : i==2 ? ShortcutBar.Tile*old : side;
                 double cy=y+(i==1 ? 1.8*press : 0);
                 double tileH=h-12-(i==1 ? 3*press : 0);
-                bool active=hover==(i==0 ? Button.Feed : i==1 ? Button.Play : Button.Stats);
+                bool active=hover==Shortcuts[i];
                 bool focus=hover==(i==0 ? Button.Back : Button.Choose);
-                int fill=Mix(active ? (i==1 ? 0xFFBDB1 : 0xFFDB95) : Fills[i],
+                int fill=Mix(active ? (i==1 ? 0xFFBDB1 : 0xFFDB95) : ShortcutBar.Fills[i],
                     i==0 ? 0xF8EED8 : i==1 ? 0xFFDCD2 : 0xFFB24D,t);
                 if(i==1) fill=Mix(fill,0xFFA994,press*.62);
                 if(focus) fill=Mix(fill,i==0 ? 0xFFDB95 : i==1 ? 0xFFCBBE : 0xFF9B35,.9*t);
+                if(i==2) dc.PushOpacity(old);
                 Capsule(x-w/2,cy-tileH/2,w,tileH,fill,14+5*t,false);
+                if(i==2) dc.Pop();
                 if(old>0)
                 {
                     dc.PushOpacity(old);
                     dc.PushTransform(new TranslateTransform(x,cy-9*(1-old)));
                     dc.PushTransform(new ScaleTransform(.84+.16*old,.84+.16*old));
-                    Picture(Icons[i],-21,-10,19,19);
-                    Label(Names[i],10,-1,14,0x442F23);
+                    Picture(Icons[i],-17,-9,18,18);
+                    Label(ShortcutBar.Names[i],10,-1,14,0x442F23);
                     dc.Pop(); dc.Pop(); dc.Pop();
                 }
-                if(fresh<=0) continue;
+                if(fresh<=0 || i==2) continue;
                 if(i==1) Choice(cy,fresh,lifting);
                 else
                 {

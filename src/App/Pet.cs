@@ -226,7 +226,7 @@ namespace XiaoJiMaoDesktopPet
             menu.Items.Add(new Separator());
             AddMenu(menu, "☰ 查看状态", delegate { ToggleStatus(); });
             AddMenu(menu, "性格档案", ShowProfile);
-            AddMenu(menu, "出去探险 · 百宝箱", OpenBook);
+            AddMenu(menu, "出去探险 · 旅行手帐", OpenBook);
             menu.Items.Add(new Separator());
             var quiet=new MenuItem {Header="安静陪伴",IsCheckable=true,IsChecked=state.Personality.Quiet};
             quiet.Click+=delegate {
@@ -239,11 +239,7 @@ namespace XiaoJiMaoDesktopPet
             menu.Items.Add(quiet);
             MenuItem roaming = new MenuItem { Header="自主走动", IsCheckable=true, IsChecked=state.Roaming };
             roaming.Click += delegate {state.Roaming=roaming.IsChecked;state.Save(stateFile);};menu.Items.Add(roaming);
-            AddMenu(menu,"走一走",delegate {controller.Walk();});
-            AddMenu(menu,"歇一会儿",delegate {controller.Rest(false);});
-            AddMenu(menu,"睡一会儿",delegate {controller.Rest(true);});
-            AddMenu(menu,"叫醒小鸡毛",delegate {controller.Wake();});
-            AddMenu(menu,"回到桌面底部",delegate {controller.ToGround();});
+            menu.Items.Add(new Separator());
             AddMenu(menu,"暂时隐藏",delegate { HidePet(); });
             AddMenu(menu, "退出小鸡毛", delegate { Close(); });
             return menu;
@@ -283,13 +279,13 @@ namespace XiaoJiMaoDesktopPet
             var cookItem=menu.Items.Add("小厨房",null,delegate { Dispatcher.BeginInvoke(new Action(delegate { if(!Travelling){ShowPet();OpenKitchen();} })); });
             var statusItem=menu.Items.Add("查看状态", null, delegate { Dispatcher.BeginInvoke(new Action(ShowStatus)); });
             menu.Items.Add("性格档案",null,delegate { Dispatcher.BeginInvoke(new Action(ShowProfile)); });
-            var tripItem=menu.Items.Add("探险 · 百宝箱", null, delegate { Dispatcher.BeginInvoke(new Action(OpenBook)); });
+            var tripItem=menu.Items.Add("探险 · 旅行手帐", null, delegate { Dispatcher.BeginInvoke(new Action(OpenBook)); });
             menu.Opening+=delegate {
                 feedItem.Enabled=!crossing&&!Playing;
                 cookItem.Enabled=!Travelling&&!Playing;
                 statusItem.Enabled=tripItem.Enabled=!Playing;
                 feedItem.Text=state.Trip.Away?"食物篮 · 每日补给":"喂食";
-                tripItem.Text=state.Trip.Away?"查看行程 · 百宝箱":"探险 · 百宝箱";
+                tripItem.Text=state.Trip.Away?"查看行程 · 旅行手帐":"探险 · 旅行手帐";
                 menu.Items[0].Text=state.Trip.Away?"查看小鸡毛的行程":"显示小鸡毛";
                 menu.Items[1].Enabled=!Travelling;
             };
@@ -519,7 +515,7 @@ namespace XiaoJiMaoDesktopPet
                state.Trip.Invite(state,DateTime.UtcNow))
             {
                 controller.Act("Expect",0);
-                Say("想出去寻宝啦！右键选「出去探险」陪我准备吧～");
+                Say("想出去寻宝啦！点头顶的「探险」陪我准备吧～");
                 state.Save(stateFile);
             }
             if(!renderingMotion)RefreshTimerInterval();

@@ -55,7 +55,7 @@ namespace XiaoJiMaoDesktopPet
             content.Children.Add(summary);
 
             var bars=new StackPanel();
-            string[] tips={"轻轻摸头或点按身体","一起玩耍","喂食","主动安排休息或睡觉","完成探险","独处一阵后再互动"};
+            string[] tips={"轻轻摸头或点按身体","一起玩耍","喂食","让它睡到自然醒","完成探险","独处一阵后再互动"};
             string[] colors={"#CB7354","#DB993E","#B27B41","#847AA4","#568571","#B36372"};
             for(int i=0;i<6;i++)
             {

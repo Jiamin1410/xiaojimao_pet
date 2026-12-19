@@ -22,7 +22,7 @@ namespace XiaoJiMaoDesktopPet.Combined
                 case 1:return FoodCatalog.Ingredients;
                 case 2:return food.Where(i=>Raw(i)<0).ToArray();
                 case 3:return owned.ToArray();
-                default:return food.Concat(owned).ToArray();
+                default:return food.Take(FoodCatalog.FirstTravelSnack).Concat(owned).Concat(food.Skip(FoodCatalog.FirstTravelSnack)).ToArray();
             }
         }
         void Locate()
@@ -62,7 +62,7 @@ namespace XiaoJiMaoDesktopPet.Combined
                 Write(body,"入锅最爱",L+123,97,102,34,13,Muted);
                 Write(body,"可重复添加",L+333,97,98,34,13,Muted);
             }else{
-                var names=guide?new[]{"食物图鉴   "+Enumerable.Range(0,FirstDish).Count(Seen)+"/17",
+                var names=guide?new[]{"食物图鉴   "+Enumerable.Range(0,FirstDish).Count(Seen)+"/"+FirstDish,
                     "料理图鉴   "+k.Discovered+"/21"}:new[]{"全部","原材料","点心","料理  "+k.Left()};
                 int w=guide?201:100;
                 Box(body,L+15,98,406,41,"#F5ECDA","Transparent",11);
@@ -73,7 +73,7 @@ namespace XiaoJiMaoDesktopPet.Combined
                 }
             }
             var ids=Choices();
-            int cols=stove?4:guide&&recipes?6:5;
+            int cols=stove?4:guide?6:5;
             int step=cols==4?103:cols==6?69:82,rows=4,sy=stove?145:151;
             int perPage=cols*rows;
             for(int i=0;i<Math.Min(perPage,ids.Length-offset);i++){
@@ -131,9 +131,24 @@ namespace XiaoJiMaoDesktopPet.Combined
             ToolTipService.SetShowOnDisabled(b,true);
             if(!stove&&!guide&&!view.Away&&known&&amount!=0)BindDrag(b,id);
         }
+        internal Action<Destination> PreviewTrip;
+        static Destination FoodRoute(int n)
+        {
+            return Array.Find(Destination.Routes,route=>n==route.Snack || (n==15 && n==route.Specialty));
+        }
         static string Source(int n)
         {
-            return n==0?"常备食物":n==15||n==11?"探险带回":"每日补给或探险获得";
+            var route=FoodRoute(n);
+            if(route!=null) return route.Name+"旅行带回";
+            return n==0?"常备食物":n==11?"探险带回":"每日补给或探险获得";
+        }
+        bool TravelLink()
+        {
+            Destination route=FoodRoute(pick);
+            if((route==null && pick!=11) || PreviewTrip==null) return false;
+            Btn(body,route==null?"查看旅行手帐":"查看"+route.Name+"明信片",R+21,553,356,49,
+                ()=>PreviewTrip(route),Pine,White,!view.Away);
+            return true;
         }
         string Perk(int n)
         {
@@ -218,7 +233,8 @@ namespace XiaoJiMaoDesktopPet.Combined
             DetailTitle(known?NameOf(pick):"未获得",known?(loved?"♥ 最爱":view.Taste[pick]??"尚未试喂"):"剪影",loved);
             if(!known){
                 Field(0,"获取途径",Source(pick),7);
-                Info("首次获得后，食物篮和图鉴会同时点亮。");return;
+                Info("首次获得后，食物篮和图鉴会同时点亮。");
+                TravelLink();return;
             }
             int id=Raw(pick);
             Field(0,"喂食效果",Direct(pick),0);

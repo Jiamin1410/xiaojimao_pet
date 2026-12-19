@@ -2,7 +2,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
+using System.Linq;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -37,140 +38,296 @@ namespace XiaoJiMaoDesktopPet
         }
     }
 
-    internal sealed class TravelBook : Window
+    internal sealed partial class TravelBook : Window
     {
+        enum Page { Cards, Album, Place, Letter, Return }
+        static readonly Destination[] routes=Destination.Routes;
         readonly Expedition trip;
-        readonly TextBlock title, detail, report, total;
-        readonly ProgressBar meter=new ProgressBar();
-        readonly Button action=new Button();
-        readonly UniformGrid shelf=new UniformGrid {Columns=3};
-        readonly Action<bool> change;
-        bool confirmRecall;
-        bool inspecting;
-        static readonly Brush Ink=Paint("#493427"), Muted=Paint("#80694F"), Pine=Paint("#396849");
+        readonly BitmapSource standing;
+        readonly Action<bool,Destination> change;
+        readonly Random random=new Random();
+        readonly BitmapSource[] cards=new BitmapSource[8];
+        internal readonly Canvas Surface=new Canvas {Width=540,Height=664,SnapsToDevicePixels=true};
+        Page page;
+        int index,chosen=-1;
+        bool back,confirmRecall,duo,specialLetter,picked;
+        TextBlock journey;
+        Border progress;
+        Destination Place {get{return routes[index];}}
+        VisitRecord Record {get{return trip.Record(Place);}}
+        string StampTotal {get{return routes.Count(r=>trip.Record(r).Visits>0)+"/"+routes.Length;}}
+        bool Together {get{return Place.IsCape && Record.Visits>=5;}}
+        string HomeTime {get{return trip.DueUtc.ToLocalTime().ToString("M/d HH:mm");}}
 
-        static Brush Paint(string hex) {return (Brush)new BrushConverter().ConvertFromString(hex);}
-        static TextBlock Label(string value,double size,Brush color)
-        {
-            return new TextBlock {Text=value,FontSize=size,Foreground=color,TextWrapping=TextWrapping.Wrap};
-        }
-
-        internal TravelBook(Expedition trip,BitmapSource standing,Action<bool> change)
+        internal TravelBook(Expedition trip,BitmapSource standing,Action<bool,Destination> change)
         {
             this.trip=trip;
+            this.standing=standing;
             this.change=change;
             Title="小鸡毛的旅行手帐";
             WindowStartupLocation=WindowStartupLocation.CenterScreen;
-            Width=432;
-            MaxHeight=SystemParameters.WorkArea.Height;
-            SizeToContent=SizeToContent.Height;
+            WindowStyle=WindowStyle.None;
+            AllowsTransparency=true;
+            Background=Brushes.Transparent;
             ResizeMode=ResizeMode.NoResize;
             Topmost=true;
-            Background=Paint("#FFFAEF");
-            FontFamily=new FontFamily("Microsoft YaHei UI");
-            var page=new StackPanel { Margin=new Thickness(20,18,20,20) };
-            Content=new ScrollViewer { Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
-            var head=new DockPanel();
-            var pet=new Image { Source=standing, Width=123,Margin=new Thickness(8,0,0,0) };
-            RenderOptions.SetBitmapScalingMode(pet,BitmapScalingMode.NearestNeighbor);
-            DockPanel.SetDock(pet,Dock.Right);
-            head.Children.Add(pet);
-            var info=new StackPanel { VerticalAlignment=VerticalAlignment.Center };
-            title=Label("",20,Ink);
-            title.FontWeight=FontWeights.Bold;
-            detail=Label("",12,Muted);
-            detail.Margin=new Thickness(0,7,0,0);
-            info.Children.Add(title);
-            info.Children.Add(detail);
-            meter.Maximum=1;
-            meter.Height=6;
-            meter.Margin=new Thickness(0,10,0,0);
-            meter.Foreground=Pine;
-            info.Children.Add(meter);
-            head.Children.Add(info);
-            page.Children.Add(head);
-            action.Padding=new Thickness(8,8,8,8);
-            action.Margin=new Thickness(0,8,0,16);
-            action.Background=Paint("#D8E9C7");
-            action.Foreground=Pine;
-            action.FontWeight=FontWeights.Bold;
-            action.BorderThickness=new Thickness(0);
-            action.FontSize=14;
-            action.Click+=delegate {
-                if(trip.Away && !confirmRecall)
-                {
-                    confirmRecall=true;
-                    action.Content="确认提前回家（本次没有宝物和食物）";
-                    return;
+            var area=SystemParameters.WorkArea;
+            double scale=Math.Min(1,Math.Min((area.Width-12)/540,(area.Height-12)/664));
+            Width=540*scale; Height=664*scale;
+            Content=new Viewbox {Child=Surface};
+            TextOptions.SetTextFormattingMode(Surface,TextFormattingMode.Display);
+            TextOptions.SetTextRenderingMode(Surface,TextRenderingMode.Grayscale);
+            PreviewKeyDown+=delegate(object sender,KeyEventArgs e) {
+                if(e.Key==Key.Escape){
+                    if(confirmRecall){confirmRecall=false;Render();}
+                    else if(page!=Page.Cards) GoBack();
+                    else Close();
                 }
-                change(trip.Away);
+                else if(page==Page.Cards && (e.Key==Key.Left || e.Key==Key.Right)) Turn(e.Key==Key.Left?-1:1);
+                else return;
+                e.Handled=true;
             };
-            page.Children.Add(action);
-            report=Label("",13,Ink);
-            page.Children.Add(new Border {Child=report,Padding=new Thickness(13,11,13,11),
-                Background=Paint("#F6EAD2"),CornerRadius=new CornerRadius(9)});
-            var heading=new DockPanel {Margin=new Thickness(2,19,2,8)};
-            total=Label("",12,Pine);
-            total.VerticalAlignment=VerticalAlignment.Center;
-            DockPanel.SetDock(total,Dock.Right);
-            heading.Children.Add(total);
-            var name=Label("小鸡毛的百宝箱",16,Ink);
-            name.FontWeight=FontWeights.Bold;
-            heading.Children.Add(name);
-            page.Children.Add(heading);
-            page.Children.Add(shelf);
-            var hint=Label("点击已收藏的宝物，听听它的来历。",12,Muted);
-            hint.Margin=new Thickness(3,9,0,0);
-            page.Children.Add(hint);
+            MouseWheel+=delegate(object sender,MouseWheelEventArgs e){
+                if(page==Page.Cards && !confirmRecall) Turn(e.Delta<0?1:-1);
+            };
             Refresh();
+        }
+
+        BitmapSource Card(int i)
+        {
+            if(cards[i]==null)
+            {
+                using(var stream=typeof(TravelBook).Assembly.GetManifestResourceStream("Postcard"+(i+1)))
+                {
+                    var image=new BitmapImage();
+                    image.BeginInit();
+                    image.CacheOption=BitmapCacheOption.OnLoad;
+                    image.DecodePixelWidth=796;
+                    image.StreamSource=stream;
+                    image.EndInit();
+                    image.Freeze();
+                    cards[i]=image;
+                }
+            }
+            return cards[i];
         }
 
         internal void Refresh()
         {
-            confirmRecall=false;
-            inspecting=false;
-            title.Text=trip.HasGift?"有一份礼物等你收下":trip.Away?"小鸡毛在路上":"背上小包，去寻宝";
-            meter.Visibility=trip.Away?Visibility.Visible:Visibility.Collapsed;
-            detail.Text=trip.HasGift?"点击小鸡毛头顶的宝物，\n收进百宝箱后就能再次出发。":
-                "一趟约 "+trip.DurationHours+" 小时，关机也计时。\n"+(trip.Boost==0?"出门后可在系统托盘查看行程。":trip.Benefit);
-            UpdateClock();
-            action.Content=trip.HasGift?"去找小鸡毛":trip.Away?"提前叫回小鸡毛":"出发去探险";
-            if(!trip.Away) report.Text=trip.Report+(trip.FoodReport.Length>0?"\n"+trip.FoodReport:"");
-            shelf.Children.Clear();
-            int found=0;
-            string[] colors={"#766149","#39764D","#4369A0","#99530D"};
-            for(int i=0;i<Expedition.Names.Length;i++)
+            index=Math.Max(0,Array.IndexOf(routes,trip.Route??trip.LastRoute));
+            duo=Together;
+            picked=false;
+            ShowPage(trip.HasGift?Page.Return:Page.Cards);
+        }
+        internal void RefreshBenefit() { Render(); }
+        internal void Preview(Destination route)
+        {
+            if(!trip.Away && route.HasCard) Select(Array.IndexOf(routes,route),Page.Cards);
+        }
+        void ShowPage(Page target)
+        {
+            page=target;
+            if(target==Page.Cards && trip.Away && Place!=trip.Route)
             {
-                int id=i, count=trip.Counts[i], rank=Expedition.Rank(i);
-                if(count>0) found++;
-                var labels=new StackPanel();
-                labels.Children.Add(Label(Expedition.Ranks[rank]+(count>0?"  × "+count:""),11,Paint(colors[rank])));
-                labels.Children.Add(Label(count>0?Expedition.Names[i]:"未发现",13,count>0?Ink:Muted));
-                var row=new StackPanel {Orientation=Orientation.Horizontal};
-                row.Children.Add(new TreasureIcon(count>0?id:-1));
-                row.Children.Add(labels);
-                var slot=new Button { Content=row,HorizontalContentAlignment=HorizontalAlignment.Left,
-                    Padding=new Thickness(9,6,2,6),Margin=new Thickness(3),BorderThickness=new Thickness(1),
-                    Background=Paint(count>0?"#FFF3D9":"#F6F2E9"),
-                    BorderBrush=Paint(!trip.HasGift && i==trip.Last?"#CC9335":"#E9DDC8"),
-                    IsHitTestVisible=count>0,Focusable=count>0 };
-                slot.Click+=delegate {inspecting=true;report.Text="「"+Expedition.Names[id]+"」"+Expedition.Stories[id];};
-                shelf.Children.Add(slot);
+                index=Math.Max(0,Array.IndexOf(routes,trip.Route));
+                duo=Together;
             }
-            total.Text="已收藏  "+found+" / "+Expedition.Names.Length;
+            chosen=-1;
+            confirmRecall=back=false;
+            Render();
+        }
+        void GoBack()
+        {
+            ShowPage(page==Page.Place?Page.Album:page==Page.Letter?Page.Place:Page.Cards);
+        }
+        void Select(int i,Page target,bool byPet=false)
+        {
+            index=(i+routes.Length)%routes.Length;
+            picked=byPet;
+            duo=Together;
+            ShowPage(target);
+        }
+        void Turn(int delta) { if(!trip.Away) Select(index+delta,Page.Cards); }
+        void Pick()
+        {
+            // Prefer a fresh stamp, but keep every other postcard in the draw.
+            int[] pool=Enumerable.Range(0,routes.Length).Where(i=>i!=index)
+                .SelectMany(i=>Enumerable.Repeat(i,trip.Record(routes[i]).Visits==0?3:1)).ToArray();
+            Select(pool[random.Next(pool.Length)],Page.Cards,true);
+        }
+        void Render()
+        {
+            journey=null;
+            progress=null;
+            Surface.Children.Clear();
+            Frame();
+            switch(page){
+                case Page.Cards: DrawCards();break;
+                case Page.Album: DrawAlbum();break;
+                case Page.Place: DrawPlace();break;
+                case Page.Letter: DrawLetter();break;
+                case Page.Return: DrawReturn();break;
+            }
+            Portrait();
+            Dispatch();
         }
 
+        void Dispatch()
+        {
+            string state=trip.Away?"旅途中":trip.HasGift?"礼物待领取":page==Page.Cards?"准备出发":"翻看手帐";
+            Block(Surface,414,503,8,8,trip.Away?"#459cc0":trip.HasGift?"#e98f2b":Pine);
+            Words(Surface,state,427,494,78,24,14,Muted);
+            if(confirmRecall)
+            {
+                Words(Surface,"现在回来就没有纪念品、食物和印章了。",136,520,360,40);
+                ActionButton("继续旅行",false,()=>{confirmRecall=false;Render();});
+                ActionButton("确认叫回",true,()=>change(true,trip.Route));
+                return;
+            }
+            if(trip.Away)
+            {
+                journey=Words(Surface,"",136,515,362,42,15);
+                Block(Surface,136,558,354,5,Cream);
+                progress=Block(Surface,136,558,1,5,Green);
+                UpdateClock();
+                ActionButton("提前叫回",false,()=>{confirmRecall=true;Render();});
+                ActionButton("继续旅行",true,Close);
+                return;
+            }
+            string message=trip.HasGift && page==Page.Place?"点一下我头顶的礼物，就能把它收进手帐啦！":
+                trip.HasGift?"点一下我头顶的「"+Expedition.Names[trip.Last]+"」，收下礼物吧！":
+                page==Page.Album?(routes.All(r=>trip.Record(r).Visits>0)?"七枚印章都集齐啦！":"点开一枚印章，看看我们带回来的宝贝吧。"):
+                page==Page.Letter?"小白的信，我一封也舍不得扔。":
+                page==Page.Return?(trip.Last<0?trip.Report:"礼物收好啦，下一趟想去哪儿？"):page==Page.Place?Place.TrailNote:
+                picked?"我选"+Place.Name+"，就去这儿吧！":
+                duo && Together?"这次我们一起入镜啦！":Place.TrailNote;
+            if(trip.Boost!=0 && page==Page.Cards && !trip.HasGift) message+="\n"+trip.Benefit;
+            Words(Surface,message,136,517,361,45,16);
+            if(trip.HasGift)
+            {
+                bool receipt=page==Page.Return;
+                ActionButton(receipt?"看明信片":"归来记录",false,()=>{if(receipt)ShowPage(Page.Cards);else Refresh();});
+                ActionButton("去找小鸡毛",true,()=>change(false,null));
+            }
+            else if(page==Page.Album)
+            {
+                if(trip.Last!=Expedition.None)
+                    ActionButton("归来记录",false,()=>ShowPage(Page.Return));
+                else ActionButton("让它选",false,Pick,true);
+                ActionButton("返回明信片",true,()=>ShowPage(Page.Cards));
+            }
+            else if(page==Page.Letter || page==Page.Return)
+            {
+                ActionButton("印章册",false,()=>ShowPage(Page.Album));
+                ActionButton("看明信片",true,()=>ShowPage(Page.Cards));
+            }
+            else
+            {
+                if(page==Page.Place) ActionButton("看明信片",false,()=>ShowPage(Page.Cards));
+                else ActionButton("让它选",false,Pick,true);
+                ActionButton("出发去旅行",true,()=>change(false,Place));
+            }
+        }
         internal void UpdateClock()
         {
-            if(!trip.Away) return;
+            if(journey==null || !trip.Away) return;
             var left=trip.DueUtc-DateTime.UtcNow;
-            int minutes=Math.Max(1,(int)Math.Ceiling(left.TotalMinutes));
-            detail.Text="预计 "+trip.DueUtc.ToLocalTime().ToString("M 月 d 日 HH:mm")+" 到家\n还需 "+
-                (minutes/60)+" 小时 "+(minutes%60)+" 分钟";
-            meter.Value=Math.Max(0,Math.Min(1,1-left.TotalHours/trip.DurationHours));
-            if(!inspecting) report.Text=meter.Value<0.3?"刚走上林间小路，背包里的点心还热乎着呢！":
-                meter.Value<0.7?"我在小溪边歇脚，水里有小鱼在追我的影子。":
-                "我认得回家的路，等我到家再讲给你听！";
+            int mins=Math.Max(0,(int)Math.Ceiling(left.TotalMinutes));
+            double fraction=Math.Max(0,Math.Min(1,1-left.TotalHours/trip.DurationHours));
+            progress.Width=Math.Round(354*fraction);
+            string where=trip.Route==null?"旅行中":trip.Route.Name;
+            journey.Text=where+"  还剩 "+mins/60+"时"+mins%60+"分  ·  "+HomeTime+" 到家\n"+
+                (trip.Benefit!=""?trip.Benefit:fraction>.8?"我已经在回家的路上了！":fraction<.2?"刚出门，背包还是轻轻的。":"我在路边歇一会儿。");
+        }
+
+        void Arrow(int x,int delta)
+        {
+            var c=Raised(delta<0?"上一张明信片":"下一张明信片",x,209,36,44,Gold,()=>Turn(delta));
+            for(int j=0;j<5;j++)
+            {
+                int left=15+delta*(j*2-4);
+                Block(c,left,11+j*2,6,4,Ink);
+                Block(c,left,27-j*2,6,4,Ink);
+            }
+        }
+        string Duration()
+        {
+            double hours=trip.Away && trip.Route!=Place?Place.Hours:trip.HoursFor(Place);
+            return hours<1?"30 分钟":hours.ToString("0.#")+" 小时";
+        }
+        void DrawCards()
+        {
+            if(trip.Away && (trip.Route==null || !trip.Route.HasCard))
+            {
+                Sheet();
+                Photo(Surface,standing,182,122,176,176);
+                Words(Surface,trip.Route==null?"小鸡毛还在旅途中":"小鸡毛正在"+trip.Route.Name,50,308,440,42,24,Ink,true);
+                Words(Surface,"这趟旅行按原计划回家，下次就能选明信片啦。",50,368,440,40,16,Pine,true);
+                return;
+            }
+            Block(Surface,65,97,416,296,"#307f4e26");
+            Block(Surface,62,94,416,296,Wood);
+            Block(Surface,62,92,416,296,"#da975d");
+            var c=Hit(back?"翻回正面":"翻面读信",62,90,416,296,()=>{back=!back;Render();});
+            double down=0;
+            ((Button)c.Parent).PreviewMouseLeftButtonDown+=delegate(object s,MouseButtonEventArgs e){down=e.GetPosition(Surface).X;};
+            ((Button)c.Parent).PreviewMouseLeftButtonUp+=delegate(object s,MouseButtonEventArgs e){
+                double dx=e.GetPosition(Surface).X-down;
+                if(Math.Abs(dx)<45) return;
+                e.Handled=true;
+                ((Button)s).ReleaseMouseCapture();
+                Turn(dx<0?1:-1);
+            };
+            Block(c,0,0,416,296,Dark);Block(c,2,2,412,292,White);
+            if(!back)
+            {
+                Photo(c,Card(duo && Together?7:index),9,9,398,224,false);
+                if(Record.Visits>0) Seal(c,Place,341,167);
+            }
+            else
+            {
+                Block(c,9,9,398,224,Tan);Block(c,10,10,396,222,Paper);
+                for(int j=0;j<2;j++) Block(c,32,119+j*35,352,1,Tan);
+                Words(c,"给小鸡毛",32,42,210,32,19,Pine);
+                var lines=Place.Greeting.Split('\n');
+                for(int j=0;j<lines.Length;j++) Words(c,lines[j],32,86+j*35,352,32,17);
+                Words(c,Place.IsCape?"—— 小白":"寄自  "+Place.Name,248,168,143,32,16,Muted,true);
+                Block(c,325,27,58,48,Tan);
+                for(int j=0;j<6;j++){
+                    Block(c,328+j*10,25,5,52,Tan);
+                    if(j<5)Block(c,323,29+j*10,62,5,Tan);
+                }
+                Photo(c,Card(index),329,31,50,40,false);
+                for(int j=0;j<3;j++)
+                    for(int i=0;i<20;i++) Block(c,263+4*i,44+j*6+(int)(3*Math.Sin(i*.6)),4,2,Red);
+            }
+            Words(c,Place.Name,14,235,125,49,24);
+            Cut(c,135,250,18,18,Muted,4);Cut(c,137,252,14,14,White,3);
+            Block(c,143,254,2,6,Muted);Block(c,143,258,5,2,Muted);
+            Words(c,Duration(),160,236,100,46,16,Muted);
+            Photo(c,TreasureIcon.Frame(back?8:10),295,246,26,26);
+            Words(c,back?"翻回正面":"翻面读信",325,236,82,46,16,Pine);
+            for(int i=0;i<24;i++)Block(c,7+17*i,286,10,4,i%2==0?"#d46451":"#62919a");
+            if(!trip.Away){Arrow(18,-1);Arrow(486,1);}
+            if(back) SmallButton("特产与纪念品",94,263,128,()=>ShowPage(Page.Place));
+            if(Together && !back) SmallButton(duo?"看原图":"看合影",81,108,86,()=>{duo=!duo;Render();});
+            for(int i=0;i<routes.Length;i++)
+            {
+                int n=i,x=40+i*67,y=i==index?405:407;
+                if(i==index)
+                {
+                    Block(Surface,x-3,y-3,64,49,Dark);
+                    Block(Surface,x-2,y-2,62,47,"#fff0a3");
+                    for(int j=0;j<4;j++)Block(Surface,x+22+j*2,y-12+j*2,14-j*4,2,Dark);
+                }
+                var thumb=Hit(routes[i].Name,x,y,58,43,()=>Select(n,Page.Cards),routes[i].Name+" · "+routes[i].Hours+" 小时");
+                if(trip.Away){
+                    ((Button)thumb.Parent).IsEnabled=false;
+                    if(i!=index) thumb.Opacity=.5;
+                }
+                Block(thumb,0,0,58,43,i==index?Pine:Wood);Block(thumb,2,2,54,39,White);
+                Photo(thumb,Card(i),4,4,50,35,false);
+            }
         }
     }
 }

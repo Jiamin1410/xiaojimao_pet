@@ -358,6 +358,18 @@ namespace XiaoJiMaoDesktopPet
         {
             CheckFrameTiming();
             controller.ToGround();
+            foreach(var item in ContextMenu.Items){
+                var entry=item as MenuItem;
+                if(entry!=null)Tests.Check(Array.IndexOf(new[]{"走一走","歇一会儿","睡一会儿","叫醒小鸡毛","回到桌面底部"},
+                    Convert.ToString(entry.Header))<0,"removed manual menu commands");
+            }
+            foreach(double edge in new[]{0.0,Width}){
+                controller.LandAfterPlay(edge);
+                PositionChrome();
+                double left=Canvas.GetLeft(actionBar)+root.RenderTransform.Value.OffsetX;
+                Tests.Check(left>=3.99 && left+actionBar.Child.DesiredSize.Width<=Width-3.99,"all shortcuts inside work area");
+            }
+            Tests.Check(DiningTests.Find((Canvas)actionBar.Child,"探险")!=null,"travel on desktop");
             controller.LandAfterPlay(Width*.72);
             SetActionBarVisible(true);
             var host=(Canvas)Content;

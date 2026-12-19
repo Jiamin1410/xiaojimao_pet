@@ -116,6 +116,14 @@ namespace XiaoJiMaoDesktopPet.Combined
                     Round(1,1,14,14,5,ink);Round(2,2,12,12,4,sun);
                     Round(6,0,11,11,4,ink);Round(7,0,11,10,4,0xFFFDF4);
                     Box(11,3,1,5,0xDC8436);Box(9,5,5,1,0xDC8436);break;
+                case 14: // the suitcase on the travel journal
+                    Round(5,1,6,5,1,ink);Box(6,2,4,2,white);
+                    Round(0,4,16,11,2,ink);Round(1,5,14,9,1,0xD87832);
+                    Box(2,5,12,2,sun);Box(1,8,14,1,0x9B4926);
+                    foreach(int x in new[]{3,11}){
+                        Box(x,5,2,9,ink);Box(x,9,2,2,sun);
+                    }
+                    Box(6,9,4,3,white);Box(7,10,2,1,0xC44E37);break;
             }
             return Bitmap();
         }

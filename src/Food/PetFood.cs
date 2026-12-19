@@ -32,7 +32,7 @@ namespace XiaoJiMaoDesktopPet
         private void ShowMeal(Meal meal,string changes)
         {
             biteChanges=changes;
-            if(book!=null)book.Refresh();
+            if(book!=null)book.RefreshBenefit();
             var motion=sprite.Meal;
             if(motion.State!=Phase.Drag)
             {

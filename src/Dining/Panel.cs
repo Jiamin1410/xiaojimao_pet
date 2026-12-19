@@ -22,7 +22,7 @@ namespace XiaoJiMaoDesktopPet.Combined
             Amber="#FFD881",Rust="#A94731", Grey="#EFE7D8", Heart="#C74B48";
         internal enum Tab {Basket,Stove,Guide,Supply}
         readonly BitmapSource[] icons=new BitmapSource[FoodCatalog.Count], masks=new BitmapSource[FoodCatalog.Count];
-        static readonly BitmapSource[] marks=Enumerable.Range(0,14).Select(i=>new Sign().Draw(i)).ToArray();
+        static readonly BitmapSource[] marks=Enumerable.Range(0,15).Select(i=>new Sign().Draw(i)).ToArray();
         static readonly BitmapSource table=new Tablecloth().Draw();
         readonly Counter scene=new Counter();
         Border progress;

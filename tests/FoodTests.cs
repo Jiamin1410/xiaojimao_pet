@@ -301,6 +301,25 @@ namespace XiaoJiMaoDesktopPet
             var a=new Pantry(); var b=new Pantry();
             a.Read("FoodSeed","30"); b.Read("FoodSeed","30");
             Check(a.BringHome(start,true).Sum()==b.BringHome(start,false).Sum()+1,"foodie extra portion");
+
+            foreach(var route in Destination.Routes)
+            {
+                pet=new PetAttributes();
+                pet.Trip.Boost=2;
+                Check(pet.Trip.Start(pet,start,new Random(3),route) && pet.Save(file),"save selected destination");
+                pet=PetAttributes.Load(file);
+                DateTime due=start.AddHours(route.Hours-1);
+                Check(pet.Trip.Route==route && pet.Trip.DueUtc==due &&
+                    !pet.FinishTrip(due.AddSeconds(-1),false),"restore route and boosted due time");
+                Check(pet.FinishTrip(due,false) && pet.Trip.HasGift &&
+                    route.Souvenirs.Contains(pet.Trip.Last) && pet.Trip.FoodFound[route.Specialty]>0,"destination rewards");
+                Check(pet.Save(file),"save destination report");
+                pet=PetAttributes.Load(file);
+                Check(pet.Trip.Route==null && pet.Trip.LastRoute==route && pet.Trip.HasGift &&
+                    !pet.FinishTrip(due,false) && pet.Trip.Claim(()=>pet.Save(file)),"route report and single reward");
+                Check(pet.Trip.Start(pet,start,new Random(3),route) && pet.FinishTrip(start,true) &&
+                    pet.Trip.LastRoute==route && !pet.Trip.HasGift && pet.Trip.FoodFound.Sum()==0,"recall selected route");
+            }
         }
 
         static Button Find(DiningPanel panel,string label)

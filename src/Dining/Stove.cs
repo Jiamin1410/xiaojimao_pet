@@ -138,6 +138,7 @@ namespace XiaoJiMaoDesktopPet.Combined
                 DetailTitle(Cooked(pick)?"未发现的料理":"未获得的食物","",false);
                 if(!Cooked(pick))Field(0,"获取途径",Source(pick),7);
                 Info(Cooked(pick)?"第一次出锅后，就能查看这道菜的典型做法。":"获得后就能看到名字和图标，试喂后记录口味。");
+                if(!Cooked(pick) && TravelLink())return;
                 Btn(body,Cooked(pick)?"去做菜":"查看补给",R+21,553,356,49,()=>Open(Cooked(pick)?Tab.Stove:Tab.Supply),Pine,White,!view.Away||!Cooked(pick));
                 return;
             }

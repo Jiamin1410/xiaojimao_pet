@@ -82,7 +82,14 @@ namespace XiaoJiMaoDesktopPet.Catch
             board.Advance(1.36); CheckTransparency(board,"title");
             Tests.Check(VisualTreeHelper.HitTest(board,new Point(110,85))==null,"no hit on blank area");
             Tests.Check(board.OverControl(new Point(550,575)) && VisualTreeHelper.HitTest(board,new Point(550,575))!=null,"start on desktop");
-            var play=new Point(board.BarX,board.BarY+22);
+            double startX=game.StartX;
+            double offset=Combined.ShortcutBar.Step*.5;
+            var play=new Point(board.BarX-offset,board.BarY+22);
+            bool travel=false;
+            board.TravelRequested+=delegate {travel=true;};
+            board.Press(new Point(board.BarX+offset,board.BarY+22));
+            Tests.Check(travel && !board.Games.Open,"suitcase opens travel, not the picker");
+            Tests.Check(!board.OverControl(new Point(board.BarX,board.BarY+22)),"gap separates play and travel");
             board.Press(play);
             Tests.Check(board.Games.Open && game.Screen==Phase.Title && board.Animating,"play opens picker");
             board.Advance(.15); board.Press(play);
@@ -108,7 +115,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             Tests.Check(game.Screen==Phase.Waiting && game.Elapsed==0 && game.Y==game.Ground,"idle preparation");
             board.Press(new Point(game.X,game.Ground-63));
             Simulate(game,60,false);
-            Tests.Check(game.Screen==Phase.Title && game.StartX==play.X,"cancel preparation");
+            Tests.Check(game.Screen==Phase.Title && game.StartX==startX,"cancel preparation");
             board.Press(play); board.Advance(.45); board.Press(play); Simulate(game,98,false);
             board.Press(new Point(game.Pad,game.Surface));
             Tests.Check(game.Screen==Phase.Running,"start by clicking trampoline");

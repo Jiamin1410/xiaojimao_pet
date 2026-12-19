@@ -13,6 +13,7 @@ namespace XiaoJiMaoDesktopPet
     {
         internal static BitmapSource FoodIcon(BitmapSource atlas,int id)
         {
+            if(id>=FoodCatalog.FirstTravelSnack) return new TravelSprite().Snack(id);
             if(id>=12)return new Kitchen.Sprite().Draw(id+9);
             var cut=new CroppedBitmap(atlas,new Int32Rect(id%4*48,id/4*48,48,48));
             cut.Freeze();return cut;

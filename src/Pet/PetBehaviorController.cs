@@ -384,7 +384,12 @@ namespace XiaoJiMaoDesktopPet
                     else if(sleeping&&Animation=="LieDown")Enter(PetMode.Sleeping,"Sleep",night?45+random.Next(30):25+random.Next(15),0);
                     else if(callTarget.HasValue&&(State==PetMode.Waking||Animation=="Land"))StartCallWalk(x);
                     else if(queuedAction!=null){string action=queuedAction;queuedAction=null;Enter(PetMode.Interacting,action,queuedDuration,60);}
-                    else if(sleeping)Enter(PetMode.Waking,"WakeUp",1,50);
+                    else if(sleeping)
+                    {
+                        // Only a nap that finishes on its own counts. It isn't a player interaction.
+                        Profile.Learn(Trait.Sleepy,DateTime.UtcNow,false);
+                        Enter(PetMode.Waking,"WakeUp",1,50);
+                    }
                     else Rest();
                 }
             }

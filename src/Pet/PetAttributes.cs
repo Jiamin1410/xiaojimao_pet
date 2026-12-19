@@ -107,7 +107,7 @@ namespace XiaoJiMaoDesktopPet {
             if(!Trip.Finish(utc,recall)) return false;
             if(Trip.Last!=Expedition.Recalled)
             {
-                Trip.FoodFound=Food.BringHome(started,Personality.Has(Trait.Foodie),harvest);
+                Trip.FoodFound=Food.BringHome(started,Personality.Has(Trait.Foodie),harvest,Trip.LastRoute);
                 Personality.Learn(Trait.Curious,utc,false);
             }
             return true;

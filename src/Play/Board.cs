@@ -5,10 +5,11 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using XiaoJiMaoDesktopPet.Combined;
 
 namespace XiaoJiMaoDesktopPet.Catch
 {
-    internal enum Button { None, Play, Pet, Feed, Stats, Back, Choose, Previous, Next, Start, Pause, Resume, Home, Exit }
+    internal enum Button { None, Play, Pet, Feed, Travel, Stats, Back, Choose, Previous, Next, Start, Pause, Resume, Home, Exit }
 
     internal sealed partial class Board : FrameworkElement
     {
@@ -36,10 +37,14 @@ namespace XiaoJiMaoDesktopPet.Catch
         protected override Visual GetVisualChild(int index) { return layers[index]; }
         internal event Action Changed;
         internal event Action ExitRequested;
+        internal event Action TravelRequested;
         internal Func<bool> CanStart { get; set; }
         internal string SummaryNote { get; set; }
         internal Vector BarOffset;
-        internal double BarX { get { return Math.Max(139,Math.Min(game.Width-139,game.StartX+BarOffset.X)); } }
+        internal double BarX { get {
+            const double margin=ShortcutBar.Width/2.0+4;
+            return Math.Max(margin,Math.Min(game.Width-margin,game.StartX+BarOffset.X));
+        } }
         internal double BarY { get { return game.Ground-155+BarOffset.Y; } }
         double Mid { get { return game.Center; } }
         Rect PauseBox { get { return new Rect(Mid+125,12,45,45); } }
@@ -102,9 +107,9 @@ namespace XiaoJiMaoDesktopPet.Catch
                     }
                     if(bar>.45 && p.Y>=BarY+6 && p.Y<=BarY+42)
                     {
-                        for(int i=0;i<3;i++)
-                            if(Math.Abs(p.X-BarX+(1-i)*87)<=41)
-                                return i==0 ? Button.Feed : i==1 ? Button.Play : Button.Stats;
+                        double left=BarX-ShortcutBar.Width*.5+ShortcutBar.Inset;
+                        for(int i=0;i<Shortcuts.Length;i++,left+=ShortcutBar.Step)
+                            if(p.X>=left && p.X<=left+ShortcutBar.Tile)return Shortcuts[i];
                     }
                     if(Math.Abs(p.X-game.StartX)<60 && p.Y>=game.Ground-103) return Button.Pet;
                     break;
@@ -138,6 +143,7 @@ namespace XiaoJiMaoDesktopPet.Catch
                     reaction=b==Button.Pet ? "Petting" : "Feed";
                     reactionUntil=clock+assets[reaction].Duration; statsUntil=0; break;
                 case Button.Stats: statsUntil=statsUntil>clock ? 0 : clock+3; break;
+                case Button.Travel: if(TravelRequested!=null)TravelRequested(); return;
                 case Button.Play:
                     reactionUntil=statsUntil=0;
                     if(game.Screen==Phase.Results) { fromPicker=false; game.Prepare(); }

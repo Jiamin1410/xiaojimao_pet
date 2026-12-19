@@ -5,3 +5,5 @@
 - [standing.png](standing.png) 是 176×176 站姿，[walk.png](walk.png) 是对应的六帧图集。
 - [rucksack-back.png](rucksack-back.png) 是当前背包图层。背包的贴背面朝向观众，尺寸与[站立母版](../standing/standing-master.png)匹配。
 - [PackTravel.cs](../../tools/PackTravel.cs) 在项目根目录编译运行，可重新打包站姿、走路和对照图。运行 build.ps1 将站姿和走路图集复制进 assets/expedition。
+
+[明信片原稿](postcards/) 按编号内嵌到可执行程序。01～07 各对应一个目的地，08 是风铃花岬的合影，完整到访五次后可切换查看。

@@ -24,7 +24,8 @@ namespace XiaoJiMaoDesktopPet
             var items=new BitmapSource[Expedition.Names.Length];
             for(int i=0;i<items.Length;i++)
             {
-                items[i]=new CroppedBitmap(sheet,new Int32Rect(i%4*48,i/4*48,48,48));
+                items[i]=i<11 ? (BitmapSource)new CroppedBitmap(sheet,new Int32Rect(i%4*48,i/4*48,48,48))
+                    : new TravelSprite().Souvenir(i);
                 items[i].Freeze();
             }
             return items;

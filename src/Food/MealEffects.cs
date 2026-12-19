@@ -9,7 +9,8 @@ namespace XiaoJiMaoDesktopPet
     {
         static readonly Dictionary<string,Brush> inks=new Dictionary<string,Brush>();
         static readonly string[] crumbs={"FDB334","CA763B","F48327","D94241","FEF9DD","EE4661","C88542",
-            "BA6126","FC8190","ED982B","9555D0","F3B43C","FFE4AF","FFF8E8","ECAB64","80C7DC","E8B13F"};
+            "BA6126","FC8190","ED982B","9555D0","F3B43C","FFE4AF","FFF8E8","ECAB64","80C7DC","E8B13F",
+            "FF9DA9","FFF1CF","FFBA2E","B95724","FFE28A","B9A1FF","FFAC26"};
         internal static Brush Ink(string rgb)
         {
             Brush paint;

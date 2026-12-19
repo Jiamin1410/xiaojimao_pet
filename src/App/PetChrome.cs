@@ -69,7 +69,7 @@ namespace XiaoJiMaoDesktopPet
             bool night=IsNight();
             modeText.Text=statusOpen?"":night?"☾ 夜晚":"☀ 白天";
             lastHint=StatusHint();
-            actionBar.Child=DiningPanel.Shortcuts(state,statusOpen,!state.Food.Claimed(DateTime.Now),true,Feed,Play,ToggleStatus);
+            actionBar.Child=DiningPanel.Shortcuts(state,statusOpen,!state.Food.Claimed(DateTime.Now),Feed,Play,OpenBook,ToggleStatus);
             statusCard.Child=statusOpen?DiningPanel.StatusCard(state,lastHint,night,BondLabel()):null;
             PositionChrome();
         }

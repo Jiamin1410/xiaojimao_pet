@@ -36,6 +36,7 @@ namespace XiaoJiMaoDesktopPet
 
         internal static void Run(string file)
         {
+            CheckShortcuts();
             var edge=new PetAttributes {Hunger=84.9};
             Check(edge.DisplayHunger==84&&!edge.IsFull,"below full");
             edge.Hunger=19.9;
@@ -129,10 +130,31 @@ namespace XiaoJiMaoDesktopPet
             panel.Close();
         }
 
+        static void CheckShortcuts()
+        {
+            var pet=new PetAttributes();
+            var log="";
+            var bar=DiningPanel.Shortcuts(pet,false,true,()=>log+="F",()=>log+="P",()=>log+="T",()=>log+="S");
+            bar.Measure(new Size(bar.Width,bar.Height));
+            bar.Arrange(new Rect(0,0,bar.Width,bar.Height));
+            bar.UpdateLayout();
+            double right=0;
+            foreach(string name in new[]{"喂食","玩耍","探险","状态"}){
+                var button=Find(bar,name);
+                Check(button!=null && Canvas.GetLeft(button)>right,"toolbar order "+name);
+                right=Canvas.GetLeft(button)+button.ActualWidth;
+                Check(right<bar.Width && button.IsEnabled && button.IsHitTestVisible,"toolbar fits "+name);
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button));
+            }
+            Check(log=="FPTS","shortcut routing");
+            JournalTests.SaveProof(bar,"shortcuts",144);
+        }
+
         static void Capture(DiningPanel panel,PetAttributes p,string file)
         {
             if(Environment.GetEnvironmentVariable("XJM_DINING_PROOFS")!="1")return;
-            string dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"art","kitchen","desktop");
+            string dir=Environment.GetEnvironmentVariable("XJM_DINING_PROOF_DIR") ??
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"art","kitchen","desktop");
             Directory.CreateDirectory(dir);
             var root=new Canvas {Width=1200,Height=680,Background=new SolidColorBrush(Color.FromRgb(224,236,207))};
             Action<UIElement,int,int> put=(item,x,y)=>{
@@ -146,7 +168,8 @@ namespace XiaoJiMaoDesktopPet
                 int top=(int)Math.Round(674-bounds.Bottom);
                 put(dog,(int)Math.Round(156-bounds.Left-bounds.Width/2),top);
                 int barY=top+(int)Math.Round(bounds.Top)-57;
-                put(DiningPanel.Shortcuts(p,true,!p.Food.Claimed(DateTime.Now),true,null,null,null),21,barY);
+                var shortcuts=DiningPanel.Shortcuts(p,true,!p.Food.Claimed(DateTime.Now),null,null,null,null);
+                put(shortcuts,156-(int)shortcuts.Width/2,barY);
                 var hint=p.Kitchen.Pending!=null?"出锅啦，闻起来好香呀～":p.Kitchen.Busy?"咕嘟咕嘟，好期待呀！":"今天想做点什么好吃的？";
                 var card=DiningPanel.StatusCard(p,hint,false,"亲近");
                 put(card,20,barY-6-(int)card.Height);

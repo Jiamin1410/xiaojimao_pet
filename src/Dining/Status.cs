@@ -6,6 +6,15 @@ using XiaoJiMaoDesktopPet.Kitchen;
 
 namespace XiaoJiMaoDesktopPet.Combined
 {
+    // Shared by the live desktop buttons and the animation into the game picker.
+    internal static class ShortcutBar
+    {
+        internal const int Tile=69, Gap=4, Inset=7, Step=Tile+Gap, Width=2*Inset+4*Tile+3*Gap;
+        internal static readonly string[] Names={"喂食","玩耍","探险","状态"};
+        internal static readonly int[] Icons={0,10,14,11};
+        internal static readonly int[] Fills={0xFFE9B6,0xFFE2DC,0xD9EEDB,0xF7EFD9};
+    }
+
     internal sealed partial class DiningPanel
     {
         static readonly string[] Stats={"饱腹","亲密","心情","精力","好奇"};
@@ -81,22 +90,26 @@ namespace XiaoJiMaoDesktopPet.Combined
             Write(c,Cooking.Effects[kind]+Cooking.Grades[tier],45,y,60,26,14,color,true);
             Write(c,detail,107,y,155,26,13,Muted);
         }
-        internal static Canvas Shortcuts(PetAttributes pet,bool status,bool unclaimed,bool enabled,
-            Action feed,Action play,Action toggle)
+        internal static Canvas Shortcuts(PetAttributes pet,bool status,bool unclaimed,
+            Action feed,Action play,Action travel,Action toggle)
         {
-            var c=Widget(270,51);
-            Box(c,0,3,270,48,"#47735244","Transparent",22);
-            Box(c,0,0,270,48,White,"#D4BC95",22);
-            for(int i=0;i<3;i++){
-                string title=new[]{"喂食","玩耍","状态"}[i];
+            var actions=new[]{feed,play,travel,toggle};
+            var c=Widget(ShortcutBar.Width,51);
+            Box(c,0,3,ShortcutBar.Width,48,"#47735244","Transparent",22);
+            Box(c,0,0,ShortcutBar.Width,48,White,"#D4BC95",22);
+            for(int i=0;i<actions.Length;i++){
+                string title=ShortcutBar.Names[i];
+                bool selected=i==3 && status;
                 var tile=new Canvas();
-                Pic(tile,marks[new[]{0,10,11}[i]],10,8,19);
-                Write(tile,title,35,0,45,34,14,i==2&&status?White:Ink,true);
-                if(i==0&&unclaimed)Dot(tile,69,1);
-                if(i==2&&!status&&(pet.Trip.Boost!=0||pet.Kitchen.Warm>0))
-                    Pic(tile,marks[pet.Trip.Boost>0?5:pet.Trip.Boost<0?7:1],68,0,12);
-                ActionTile(c,title,tile,7+i*87,6,82,36,i==0?feed:i==1?play:toggle,
-                    i==0?"#FFE9B6":i==1?"#FFE2DC":status?Pine:"#F7EFD9","Transparent",i==2||enabled);
+                Pic(tile,marks[ShortcutBar.Icons[i]],7,8,18);
+                Write(tile,title,29,0,35,34,14,selected?White:Ink,true);
+                if((i==0 && unclaimed) || (i==2 && pet.Trip.HasGift)) Dot(tile,56,0);
+                else if(i==2 && pet.Trip.Boost!=0) Pic(tile,marks[pet.Trip.Boost>0?5:7],56,-1,12);
+                if(i==3 && !status && pet.Kitchen.Warm>0) Pic(tile,marks[1],56,-1,12);
+                var button=ActionTile(c,title,tile,ShortcutBar.Inset+i*ShortcutBar.Step,6,ShortcutBar.Tile,36,
+                    actions[i],selected?Pine:"#"+ShortcutBar.Fills[i].ToString("X6"));
+                if(i==2) button.ToolTip=pet.Trip.HasGift?"旅行手帐 · 有礼物待领取":
+                    pet.Trip.Boost==0?"打开旅行手帐":"旅行手帐 · "+pet.Trip.Benefit;
             }
             return c;
         }

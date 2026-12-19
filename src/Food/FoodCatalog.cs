@@ -17,8 +17,8 @@ namespace XiaoJiMaoDesktopPet
 
     internal static class FoodCatalog
     {
-        internal const int Count=17;
-        // Existing food IDs are save data. Only the last five IDs are new.
+        internal const int FirstTravelSnack=17, Count=24;
+        // Existing food IDs are save data. Travel snacks cannot go in the pot.
         internal static readonly int[] Ingredients={0,1,2,3,4,5,7,9,10,12,13,14,15,16};
         internal static readonly int[] Common={1,2,3,12,13,14}, Rare={4,5,6,7,16}, Epic={8,9,10};
         internal static int Rank(int id) {return id==0||Array.IndexOf(Common,id)>=0?0:
@@ -27,12 +27,13 @@ namespace XiaoJiMaoDesktopPet
         internal const int FeedingAffection=3;
         internal static readonly string[] Names={
             "玉米","小面包","胡萝卜","苹果","牛奶","草莓","骨头饼干","大鸡腿",
-            "草莓蛋糕","蜂蜜罐","神秘蘑菇","星星布丁","鸡蛋","大米","土豆","鲜鱼","奶酪"
+            "草莓蛋糕","蜂蜜罐","神秘蘑菇","星星布丁","鸡蛋","大米","土豆","鲜鱼","奶酪",
+            "樱花团子","牧场冰淇淋","香酥炸虾","糖炒栗子","温泉蛋","星空软糖","济州蜜橘"
         };
-        static readonly int[] Nutrition={10,18,9,9,10,7,12,24,20,10,7,20,10,12,11,16,10};
-        static readonly int[] Mood={0,1,0,3,0,7,0,5,25,0,0,15,0,0,0,0,0};
-        static readonly int[] Energy={0,0,3,0,9,0,0,0,0,15,0,15,3,0,4,0,0};
-        static readonly int[] Affection={0,0,0,0,0,0,5,0,0,0,0,10,0,0,0,0,2};
+        static readonly int[] Nutrition={10,18,9,9,10,7,12,24,20,10,7,20,10,12,11,16,10, 14,12,20,16,15,8,10};
+        static readonly int[] Mood={0,1,0,3,0,7,0,5,25,0,0,15,0,0,0,0,0, 8,16,6,4,0,8,6};
+        static readonly int[] Energy={0,0,3,0,9,0,0,0,0,15,0,15,3,0,4,0,0, 0,0,0,8,12,0,0};
+        static readonly int[] Affection={0,0,0,0,0,0,5,0,0,0,0,10,0,0,0,0,2, 2,0,0,0,0,0,4};
 
         static int ScaleDirectGain(int id,int amount)
         {
@@ -43,7 +44,7 @@ namespace XiaoJiMaoDesktopPet
         internal static int DirectNutrition(int id) {return ScaleDirectGain(id,Nutrition[id]);}
         internal static int DirectMood(int id,bool favourite) {return ScaleDirectGain(id,Mood[id]+(favourite?5:0));}
         internal static int DirectEnergy(int id) {return ScaleDirectGain(id,Energy[id]);}
-        internal static int DirectCuriosity(int id) {return ScaleDirectGain(id,id==11?15:id==15?6:0);}
+        internal static int DirectCuriosity(int id) {return ScaleDirectGain(id,id==11?15:id==15?6:id==22?10:0);}
         internal static int DirectExtraAffection(int id,bool favourite) {return ScaleDirectGain(id,Affection[id]+(favourite?2:0));}
     }
 }

@@ -35,6 +35,12 @@ if ($Tests) { $options += '/recurse:tests\*.cs' }
 
 Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 try {
+    # Keep the source art in one place. Both the game and the tests use the same cards.
+    foreach ($index in 1..8) {
+        $card = @(Get-ChildItem -LiteralPath 'art\expedition\postcards' -Filter ("{0:D2}-*.png" -f $index))
+        if ($card.Count -ne 1) { throw "Expected one postcard for slot $index." }
+        $options += "/resource:$($card[0].FullName),Postcard$index"
+    }
     & $compiler @options
     if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $LASTEXITCODE" }
 } finally {

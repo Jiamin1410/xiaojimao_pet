@@ -29,6 +29,10 @@ namespace XiaoJiMaoDesktopPet
                     return true;
                 };
                 kitchenPanel=new DiningPanel(state,tab,personalityRandom,()=>Serving,ShowMeal,CookReaction);
+                kitchenPanel.PreviewTrip=delegate(Destination route){
+                    OpenBook();
+                    if(route!=null) book.Preview(route);
+                };
                 foodDrag=new FoodDrag(kitchenPanel,kitchenPanel.CanDrag,kitchenPanel.Offer,sprite.Meal,
                     screen=>sprite.MealPoint(sprite.PointFromScreen(screen)),()=>CanServe()&&!Serving,RefreshDelivery);
                 kitchenPanel.PressFood+=foodDrag.Press;

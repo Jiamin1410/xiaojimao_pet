@@ -62,6 +62,7 @@ namespace XiaoJiMaoDesktopPet
             playBoard.CanStart=CanStartRound;
             playSession.Changed+=SyncPlay;
             playBoard.ExitRequested+=EndPlay;
+            playBoard.TravelRequested+=TravelFromPlay;
             playSurface=new Viewbox { Width=Width, Height=Height, Child=playSession.Host };
             Canvas.SetBottom(playSurface,0);
             root.Visibility=Visibility.Hidden;
@@ -143,6 +144,12 @@ namespace XiaoJiMaoDesktopPet
             RefreshProfile();
         }
 
+        private void TravelFromPlay()
+        {
+            EndPlay();
+            OpenBook();
+        }
+
         private void EndPlay()
         {
             if(!Playing)return;
@@ -152,6 +159,7 @@ namespace XiaoJiMaoDesktopPet
             playSession.Race.Finished-=SettlePlay;
             playSession.Changed-=SyncPlay;
             playBoard.ExitRequested-=EndPlay;
+            playBoard.TravelRequested-=TravelFromPlay;
             playSession.Release();
             SetPlayHeight(playSurface.Height);
             ((Canvas)Content).Children.Remove(playSurface);
