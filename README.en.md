@@ -27,6 +27,8 @@ If any material infringes your rights, please identify it when contacting the ma
 
 ## Getting started
 
+Right-click XiaoJiMao or his system tray icon and select **Switch to English**. The same button appears at the bottom of the status card. Choose **切换到中文** to switch back. Your save remembers the language.
+
 1. Download and extract the ZIP, then double-click **`XiaoJiMao.personality.exe`**. Keep the `assets` folder next to the executable.
 2. Click XiaoJiMao or hold the mouse button and gently move the pointer over his head to pet him. Drag his body to lift him. Let go and he will land at the bottom of the desktop.
 3. Move the pointer near him to show **Feed (喂食)**, **Play (玩耍)**, **Travel (探险)**, and **Status (状态)**. Travel opens the journal. The right-click menu also opens the kitchen and the personality profile.

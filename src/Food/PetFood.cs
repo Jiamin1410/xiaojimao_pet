@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 
 namespace XiaoJiMaoDesktopPet
@@ -7,7 +7,7 @@ namespace XiaoJiMaoDesktopPet
     {
         private FoodDrag foodDrag;
         private string biteChanges;
-        private const string DropHint="松开鼠标，给我尝尝！";
+        private static string DropHint { get { return Lang.T("松开鼠标，给我尝尝！"); } }
         private double mealClock;
         private Meal bite;
         private bool Serving {get {return sprite.Meal!=null && sprite.Meal.State!=Phase.Idle;}}
@@ -50,7 +50,7 @@ namespace XiaoJiMaoDesktopPet
             else
             {
                 controller.Behavior.Eat(meal.Reaction,MealMotion.Approach);
-                Say(motion.Drink?"咕嘟，咕嘟……":"啊呜～",4);
+                Say(motion.Drink?Lang.T("咕嘟，咕嘟……"):Lang.T("啊呜～"),4);
             }
             sprite.WaitingForWake=controller.Behavior.State==PetMode.Waking || controller.Behavior.Animation=="Land";
             sprite.InvalidateVisual();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -69,6 +69,8 @@ namespace XiaoJiMaoDesktopPet.Combined
                 FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,
                 HorizontalAlignment=center?HorizontalAlignment.Center:HorizontalAlignment.Left,
                 TextAlignment=center?TextAlignment.Center:TextAlignment.Left };
+            if(Lang.English && h>=40 && words!=null && words.Length>30)t.TextWrapping=TextWrapping.Wrap;
+            Lang.Fit(t,w,h);
             Put(c,new Border {Child=t},x,y,w,h);return t;
         }
         static Image Pic(Canvas c,BitmapSource icon,int x,int y,int size)
@@ -108,6 +110,11 @@ namespace XiaoJiMaoDesktopPet.Combined
             }
             Put(this,body,inset,0,PanelWidth,H);
         }
+        internal void RefreshLanguage()
+        {
+            note="";
+            Render();
+        }
         void Render()
         {
             day=DateTime.Today;
@@ -115,8 +122,8 @@ namespace XiaoJiMaoDesktopPet.Combined
             body.Children.Clear();progress=null;
             UpdateHost();
             Pic(body,Sprites.Meals[18],L,13,54);
-            Write(body,"小鸡毛的小厨房",L+62,10,202,57,25,Ink,true);
-            string[] names={"食物篮","做菜","美食图鉴","每日补给"};
+            Write(body,Lang.T("小鸡毛的小厨房"),L+62,10,202,57,25,Ink,true);
+            string[] names={Lang.T("食物篮"),Lang.T("做菜"),Lang.T("美食图鉴"),Lang.T("每日补给")};
             int[] xx={392,510,615,743},ww={110,97,120,125},symbols={7,0,8,9};
             for(int i=0;i<4;i++){
                 var target=(Tab)i;
@@ -141,9 +148,9 @@ namespace XiaoJiMaoDesktopPet.Combined
                 else if(tab==Tab.Guide)Guide();
                 else Basket();
             }
-            string tip=note!=""?note:tab==Tab.Basket?(view.Away?"小鸡毛正在探险，回家后再喂吧。":"按住食物拖给小鸡毛，也可以选中后直接喂食。"):
-                tab==Tab.Stove?"每锅做出一份料理，出锅后可选择保留或丢弃。":
-                tab==Tab.Guide?"获得食物或做出料理，就会点亮对应的图鉴。":"每天可以领一次补给，领取后直接放入食物篮。";
+            string tip=note!=""?note:tab==Tab.Basket?(view.Away?Lang.T("小鸡毛正在探险，回家后再喂吧。"):Lang.T("按住食物拖给小鸡毛，也可以选中后直接喂食。")):
+                tab==Tab.Stove?Lang.T("每锅做出一份料理，出锅后可选择保留或丢弃。"):
+                tab==Tab.Guide?Lang.T("获得食物或做出料理，就会点亮对应的图鉴。"):Lang.T("每天可以领一次补给，领取后直接放入食物篮。");
             Write(body,tip,L+2,627,595,48,13,note==""?Muted:Pine,note!="");
             RenderFooter();
         }
@@ -153,14 +160,14 @@ namespace XiaoJiMaoDesktopPet.Combined
             if(t==Tab.Basket&&receipt!=null){
                 pick=FirstDish+receipt.Id;
                 variant=Array.FindIndex(k.Stock(receipt.Id),x=>x.Matches(receipt));
-                filter=3;receipt=null;tab=t;note="已选中刚做好的料理。";
+                filter=3;receipt=null;tab=t;note=Lang.T("已选中刚做好的料理。");
                 Locate();Render();return;
             }
             receipt=null;tab=t;variant=offset=filter=0;note="";
             if(tab==Tab.Guide){
                 if(fresh.Count>0)pick=FirstDish+fresh.Min();
                 recipes=Cooked(pick);
-                if(result==null&&!pet.Trip.Away&&!k.Acknowledge())note="新料理提醒未能保存。";
+                if(result==null&&!pet.Trip.Away&&!k.Acknowledge())note=Lang.T("新料理提醒未能保存。");
             }
             if(tab==Tab.Basket&&(pick<0||!Seen(pick)||Count(pick)==0))pick=0;
             if(tab==Tab.Basket||tab==Tab.Guide)Locate();
@@ -175,7 +182,7 @@ namespace XiaoJiMaoDesktopPet.Combined
             if(k.Busy&&scene.Elapsed>=Counter.Duration){
                 var dish=k.Finish(true);
                 started=clock;scene.Elapsed=0;
-                note=dish==null?k.Feedback:"保留后可以到食物篮喂食。丢弃也会记录做过次数。";
+                note=dish==null?k.Feedback:Lang.T("保留后可以到食物篮喂食。丢弃也会记录做过次数。");
                 if(dish!=null)AnimateCooking(dish.Bad?"Pout":"Jump");
                 Render();
             }

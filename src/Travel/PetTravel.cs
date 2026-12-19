@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -60,7 +60,7 @@ namespace XiaoJiMaoDesktopPet
             if(reward.Active && !state.Trip.HasGift) TickGift();
             if(crossing || Playing || (reward.Active && !state.Trip.HasGift) || controller.IsFalling || controller.Mouse.Current!=Gesture.None)
             {
-                MessageBox.Show(book,"等我站稳再试一次吧。","小鸡毛");
+                MessageBox.Show(book,Lang.T("等我站稳再试一次吧。"),Lang.T("小鸡毛"));
                 return;
             }
             if(state.Trip.HasGift)
@@ -77,14 +77,14 @@ namespace XiaoJiMaoDesktopPet
             {
                 state.Trip.CancelUnsavedStart();
                 state.Curiosity=curiosity;
-                MessageBox.Show(book,"行程保存失败，请检查存档目录是否可写。","暂时无法出发");
+                MessageBox.Show(book,Lang.T("行程保存失败，请检查存档目录是否可写。"),Lang.T("暂时无法出发"));
                 return;
             }
             book.Close();
             BeginCrossing();
             var p=state.Personality;
-            string bye=p.Has(Trait.Clingy)?"我会想你的！":p.Has(Trait.Proud)?"我就随便逛逛。":p.Has(Trait.Sleepy)?"先伸个懒腰……":"我出发啦！";
-            Say("去"+route.Name+"啦！"+bye+state.Trip.DueUtc.ToLocalTime().ToString("HH:mm")+" 见～");
+            string bye=p.Has(Trait.Clingy)?Lang.T("我会想你的！"):p.Has(Trait.Proud)?Lang.T("我就随便逛逛。"):p.Has(Trait.Sleepy)?Lang.T("先伸个懒腰……"):Lang.T("我出发啦！");
+            Say(string.Format(Lang.T("去{0}啦！{1}{2} 见～"),route.Name,bye,state.Trip.DueUtc.ToLocalTime().ToString("HH:mm")));
         }
 
         private void BeginCrossing()
@@ -171,8 +171,8 @@ namespace XiaoJiMaoDesktopPet
             Canvas.SetTop(reward,Math.Round(pet.Top-sprite.DecorationRise-36-reward.Height/2));
             reward.Present(state.Trip.Last,controller.Time);
             modeText.Visibility=Visibility.Collapsed;
-            tray.Text="小鸡毛带回了礼物，点击头顶的宝物领取";
-            Say(state.Trip.Report+(state.Trip.FoodReport.Length>0?"\n点心也放进食物篮啦！":""),6);
+            tray.Text=Lang.T("小鸡毛带回了礼物，点击头顶的宝物领取");
+            Say(state.Trip.Report+(state.Trip.FoodReport.Length>0?Lang.T("\n点心也放进食物篮啦！"):""),6);
         }
 
         private void CollectGift()
@@ -181,20 +181,20 @@ namespace XiaoJiMaoDesktopPet
             int id=state.Trip.Last;
             if(!state.Trip.Claim(delegate { return state.Save(stateFile); }))
             {
-                Say("旅行手帐没存好，礼物还在，再点一次试试～",6);
+                Say(Lang.T("旅行手帐没存好，礼物还在，再点一次试试～"),6);
                 return;
             }
             reward.Collect(controller.Time);
             RefreshStatus();
-            tray.Text="小鸡毛桌面宠物";
+            tray.Text=Lang.T("小鸡毛桌面宠物");
             if(book!=null) book.Refresh();
             controller.Act("Petting",0);
-            string thank=state.Personality.Has(Trait.Proud)?"特意给你找的，才不是顺手呢！":"已收入旅行手帐！";
+            string thank=state.Personality.Has(Trait.Proud)?Lang.T("特意给你找的，才不是顺手呢！"):Lang.T("已收入旅行手帐！");
             if(state.Trip.LastRoute!=null && state.Trip.LastRoute.IsCape)
             {
                 int visits=state.Trip.Record(state.Trip.LastRoute).Visits;
-                if(visits==1 || visits==10) thank="小白寄来的信收进印章册啦！";
-                if(visits==5) thank="翻开风铃花岬，看看我和小白的合影！";
+                if(visits==1 || visits==10) thank=Lang.T("小白寄来的信收进印章册啦！");
+                if(visits==5) thank=Lang.T("翻开风铃花岬，看看我和小白的合影！");
             }
             Say(thank+"\n"+Expedition.Stories[id],7);
             homecomingUntil=DateTime.UtcNow.AddSeconds(16);
@@ -232,9 +232,15 @@ namespace XiaoJiMaoDesktopPet
         {
             root.Visibility=Visibility.Collapsed;
             StopFrameSource();
-            tray.Text="小鸡毛探险中 · "+(state.Trip.Route==null?"":state.Trip.Route.Name+" · ")+
-                state.Trip.DueUtc.ToLocalTime().ToString("M/d HH:mm")+" 回家";
+            RefreshTrayText();
             tripTimer.Start();
+        }
+
+        private void RefreshTrayText()
+        {
+            tray.Text=state.Trip.Away?Lang.T("小鸡毛探险中 · ")+(state.Trip.Route==null?"":state.Trip.Route.Name+" · ")+
+                state.Trip.DueUtc.ToLocalTime().ToString("M/d HH:mm")+Lang.T(" 回家"):
+                state.Trip.HasGift?Lang.T("小鸡毛带回了礼物，点击头顶的宝物领取"):Title;
         }
 
         private void ReturnHome(bool recall)
@@ -243,8 +249,8 @@ namespace XiaoJiMaoDesktopPet
             if(!state.FinishTrip(DateTime.UtcNow,recall)) return;
             RefreshProfile();
             tripTimer.Stop();
-            tray.Text="小鸡毛桌面宠物";
-            if(!state.Save(stateFile)) tray.ShowBalloonTip(5000,"小鸡毛","归来记录暂未保存，将自动重试。",System.Windows.Forms.ToolTipIcon.Warning);
+            tray.Text=Lang.T("小鸡毛桌面宠物");
+            if(!state.Save(stateFile)) tray.ShowBalloonTip(5000,Lang.T("小鸡毛"),Lang.T("归来记录暂未保存，将自动重试。"),System.Windows.Forms.ToolTipIcon.Warning);
             if(book!=null)
             {
                 if(recall) book.Close();

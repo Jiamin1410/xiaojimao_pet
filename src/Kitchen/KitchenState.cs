@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;
@@ -86,7 +86,7 @@ namespace XiaoJiMaoDesktopPet.Kitchen
             int[] items=active;
             active=null;
             if(!Available(items)||Total==int.MaxValue){
-                Feedback="食材不足或图鉴已满，这一锅没有扣料。";
+                Feedback=Lang.T("食材不足或图鉴已满，这一锅没有扣料。");
                 pot.Clear();return null;
             }
             Feedback="";
@@ -118,7 +118,7 @@ namespace XiaoJiMaoDesktopPet.Kitchen
             if(save())return true;
             if(keep)RemoveServing(dish);
             Pending=dish;
-            Feedback="未能保存选择，料理还在锅里，请重试。";
+            Feedback=Lang.T("未能保存选择，料理还在锅里，请重试。");
             return false;
         }
         protected void RestorePending(Recipe dish)

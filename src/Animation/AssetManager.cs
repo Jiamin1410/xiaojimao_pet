@@ -52,7 +52,7 @@ namespace XiaoJiMaoDesktopPet
             string folder=Path.Combine(root,"assets");
             string approved=Path.Combine(folder,"approved-animations.xml");
             string manifest=File.Exists(approved)?approved:Path.Combine(folder,"animations.xml");
-            if(!File.Exists(manifest)) throw new FileNotFoundException("缺少动画配置，请保留完整的 assets 文件夹",manifest);
+            if(!File.Exists(manifest)) throw new FileNotFoundException(Lang.T("缺少动画配置，请保留完整的 assets 文件夹"),manifest);
             LoadAtlas(manifest);
         }
 
@@ -77,7 +77,7 @@ namespace XiaoJiMaoDesktopPet
             Anchor=new Point(int.Parse(root.GetAttribute("anchorX")),int.Parse(root.GetAttribute("anchorY")));
             Mirror=root.GetAttribute("mirror")!="false";
             if(Cell<=0 || Anchor.X<0 || Anchor.X>Cell || Anchor.Y<0 || Anchor.Y>Cell)
-                throw new InvalidDataException("动画画布或地面锚点无效");
+                throw new InvalidDataException(Lang.T("动画画布或地面锚点无效"));
 
             var sheets=new Dictionary<string,BitmapSource>();
             var sharedFrames=new Dictionary<BitmapSource,Dictionary<int,BitmapSource>>();
@@ -89,7 +89,7 @@ namespace XiaoJiMaoDesktopPet
                 {
                     sheet=Read(Path.Combine(Path.GetDirectoryName(file),filename));
                     if(sheet.PixelWidth%Cell!=0 || sheet.PixelHeight%Cell!=0)
-                        throw new InvalidDataException("动画图集的尺寸与单帧画布不符："+filename);
+                        throw new InvalidDataException(Lang.T("动画图集的尺寸与单帧画布不符：")+filename);
                     sheets.Add(filename,sheet);
                     sharedFrames.Add(sheet,new Dictionary<int,BitmapSource>());
                 }
@@ -99,7 +99,7 @@ namespace XiaoJiMaoDesktopPet
                 for(int i=0;i<frames.Length;i++)
                 {
                     int id=int.Parse(ids[i],CultureInfo.InvariantCulture);
-                    if(id<0 || id>=columns*(sheet.PixelHeight/Cell)) throw new InvalidDataException("动画帧越界："+filename);
+                    if(id<0 || id>=columns*(sheet.PixelHeight/Cell)) throw new InvalidDataException(Lang.T("动画帧越界：")+filename);
                     Dictionary<int,BitmapSource> cache=sharedFrames[sheet];
                     BitmapSource frame;
                     if(!cache.TryGetValue(id,out frame))
@@ -116,15 +116,15 @@ namespace XiaoJiMaoDesktopPet
                     node.GetAttribute("loop")=="true",mirrorRight,int.Parse(node.GetAttribute("priority"))));
             }
             foreach(string name in new[]{"Idle","Walk","WalkStart","WalkEnd","Blink","Sleep","WakeUp","LieDown","Dragged","Fall","Land","Petting","Feed","Cry"})
-                if(!clips.ContainsKey(name)) throw new InvalidDataException("缺少必要动画："+name);
+                if(!clips.ContainsKey(name)) throw new InvalidDataException(Lang.T("缺少必要动画：")+name);
             if(root.HasAttribute("blinkBounds"))
             {
                 string[] bounds=root.GetAttribute("blinkBounds").Split(',');
-                if(bounds.Length!=4) throw new InvalidDataException("眨眼区域需要四个值");
+                if(bounds.Length!=4) throw new InvalidDataException(Lang.T("眨眼区域需要四个值"));
                 BlinkBounds=new Int32Rect(int.Parse(bounds[0]),int.Parse(bounds[1]),int.Parse(bounds[2]),int.Parse(bounds[3]));
                 if(BlinkBounds.X<0 || BlinkBounds.Y<0 || BlinkBounds.Width<=0 || BlinkBounds.Height<=0 ||
                     BlinkBounds.X+BlinkBounds.Width>Cell || BlinkBounds.Y+BlinkBounds.Height>Cell)
-                    throw new InvalidDataException("眨眼区域越界");
+                    throw new InvalidDataException(Lang.T("眨眼区域越界"));
                 BlinkOverlays=Array.ConvertAll(clips["Blink"].Frames,frame=>Crop(frame,BlinkBounds));
             }
         }
@@ -135,12 +135,12 @@ namespace XiaoJiMaoDesktopPet
             if(node.HasAttribute("ms"))
             {
                 string[] durations=node.GetAttribute("ms").Split(',');
-                if(durations.Length!=frameCount) throw new InvalidDataException("动画帧数与时长数不匹配");
+                if(durations.Length!=frameCount) throw new InvalidDataException(Lang.T("动画帧数与时长数不匹配"));
                 long elapsed=0;
                 for(int i=0;i<frameCount;i++)
                 {
                     int next=int.Parse(durations[i],CultureInfo.InvariantCulture);
-                    if(next<=0) throw new InvalidDataException("动画帧时长必须大于零");
+                    if(next<=0) throw new InvalidDataException(Lang.T("动画帧时长必须大于零"));
                     elapsed+=next;
                     ends[i]=elapsed/1000.0;
                 }
@@ -148,7 +148,7 @@ namespace XiaoJiMaoDesktopPet
             else
             {
                 double fps=double.Parse(node.GetAttribute("fps"),CultureInfo.InvariantCulture);
-                if(double.IsNaN(fps)||fps<=0||fps>60) throw new InvalidDataException("动画 FPS 必须在 0–60 范围内");
+                if(double.IsNaN(fps)||fps<=0||fps>60) throw new InvalidDataException(Lang.T("动画 FPS 必须在 0–60 范围内"));
                 for(int i=0;i<frameCount;i++) ends[i]=(i+1)/fps;
             }
             return ends;

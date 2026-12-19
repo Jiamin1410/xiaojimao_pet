@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -150,7 +150,7 @@ namespace XiaoJiMaoDesktopPet
             JournalTests.SaveProof(bar,"shortcuts",144);
         }
 
-        static void Capture(DiningPanel panel,PetAttributes p,string file)
+        internal static void Capture(DiningPanel panel,PetAttributes p,string file)
         {
             if(Environment.GetEnvironmentVariable("XJM_DINING_PROOFS")!="1")return;
             string dir=Environment.GetEnvironmentVariable("XJM_DINING_PROOF_DIR") ??
@@ -171,7 +171,7 @@ namespace XiaoJiMaoDesktopPet
                 var shortcuts=DiningPanel.Shortcuts(p,true,!p.Food.Claimed(DateTime.Now),null,null,null,null);
                 put(shortcuts,156-(int)shortcuts.Width/2,barY);
                 var hint=p.Kitchen.Pending!=null?"出锅啦，闻起来好香呀～":p.Kitchen.Busy?"咕嘟咕嘟，好期待呀！":"今天想做点什么好吃的？";
-                var card=DiningPanel.StatusCard(p,hint,false,"亲近");
+                var card=DiningPanel.StatusCard(p,Lang.T(hint),false,Lang.T("亲近"),delegate {});
                 put(card,20,barY-6-(int)card.Height);
                 put(panel,312,0);
                 root.Measure(new Size(1200,680));root.Arrange(new Rect(0,0,1200,680));root.UpdateLayout();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -44,7 +44,7 @@ namespace XiaoJiMaoDesktopPet
         {
             assets=source;
             if(source.Cell!=144 || source.Anchor!=new Point(72,130) || atlas.PixelWidth!=192 || atlas.PixelHeight!=144)
-                throw new InvalidOperationException("请检查站立模板和食物图集。");
+                throw new InvalidOperationException(Lang.T("请检查站立模板和食物图集。"));
             for(int i=0;i<Icons.Length;i++)
             {
                 Icons[i]=i<FoodCatalog.Count?FoodBook.FoodIcon(atlas,i):

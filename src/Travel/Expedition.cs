@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -8,14 +8,14 @@ namespace XiaoJiMaoDesktopPet
     {
         internal const int Hours = 12;
         internal const int Empty = -1, Recalled = -2, None = -3;
-        internal static readonly string[] Names = {
+        static readonly Lang.Catalog NamesText=new Lang.Catalog(
             "小树叶","溪边石子","蓝纽扣","毛线球","四叶草","小贝壳","小铃铛",
             "星星碎片","彩虹羽毛","月亮糖果","第一封信",
             "樱花书签","流萤玻璃瓶","永不凋谢的樱花","装着风的瓶子","海玻璃","日落八音盒",
             "红枫标本","松果吊坠","琥珀里的秋天","温泉石","雪花水晶","不会融化的雪人",
-            "萤光砂","星图卷轴","油菜花","橘子挂件","双人拍立得"
-        };
-        internal static readonly string[] Stories = {
+            "萤光砂","星图卷轴","油菜花","橘子挂件","双人拍立得");
+        internal static string[] Names { get { return NamesText.Current; } }
+        static readonly Lang.Catalog StoriesText=new Lang.Catalog(
             "风把它吹到了我的鼻尖上。","溪水把它磨得圆圆的，摸一摸！",
             "找了好久，也没找到丢了它的外套。","追着它跑下山，差点忘了回家。",
             "数了三遍，真的有四片！好运分你一半。","贴近耳朵听听，海浪也跟我回来啦。",
@@ -38,9 +38,10 @@ namespace XiaoJiMaoDesktopPet
             "最大的那颗星星下面，我画了我们的小窝。",
             "小白说，闭上眼睛也能闻到春天。",
             "剥不开的橘子！小白笑了好久才告诉我。",
-            "小白说数到三再笑，结果我们数到一就笑啦。"
-        };
-        internal static readonly string[] Ranks = { "普通","稀有","史诗","传说" };
+            "小白说数到三再笑，结果我们数到一就笑啦。");
+        internal static string[] Stories { get { return StoriesText.Current; } }
+        static readonly Lang.Catalog RanksText=new Lang.Catalog( "普通","稀有","史诗","传说");
+        internal static string[] Ranks { get { return RanksText.Current; } }
         internal static int Rank(int id)
         {
             foreach(var route in Destination.Routes)
@@ -63,7 +64,7 @@ namespace XiaoJiMaoDesktopPet
                 var items=new List<string>();
                 for(int i=1;i<FoodFound.Length;i++)
                     if(FoodFound[i]>0) items.Add(FoodCatalog.Names[i]+" ×"+FoodFound[i]);
-                return items.Count==0?"":"已放入食物篮  "+string.Join("、",items);
+                return items.Count==0?"":Lang.T("已放入食物篮  ")+string.Join(Lang.T("、"),items);
             }
         }
         internal DateTime StartedUtc { get; private set; }
@@ -74,8 +75,8 @@ namespace XiaoJiMaoDesktopPet
         internal Destination LastRoute {get; private set;}
         internal double HoursFor(Destination route) {return (route==null?Hours:route.Hours)-Math.Max(0,Boost)*0.5;}
         internal double DurationHours {get{return HoursFor(Route);}}
-        internal string Benefit {get{return Boost==0?"":Boost>0?"轻快 · 缩短 "+(Boost*30)+" 分钟":
-            "丰收 · "+(Harvest==3?"多带普通、稀有各 1 份":"多带 "+Harvest+" 份普通食物");}}
+        internal string Benefit {get{return Boost==0?"":Boost>0?Lang.T("轻快 · 缩短 ")+(Boost*30)+Lang.T(" 分钟"):
+            Lang.T("丰收 · ")+(Harvest==3?Lang.T("多带普通、稀有各 1 份"):Lang.T("多带 ")+Harvest+Lang.T(" 份普通食物"));}}
         internal DateTime DueUtc { get { return StartedUtc.AddHours(DurationHours); } }
         internal bool Away { get { return StartedUtc!=DateTime.MinValue; } }
         internal int Last { get; private set; }
@@ -94,11 +95,11 @@ namespace XiaoJiMaoDesktopPet
         {
             get
             {
-                if(Last==None) return "想去小溪边走走，看看能捡到什么。";
-                if(Last==Recalled) return "听见你叫我，我就赶回来啦！";
-                if(Last==Empty) return FoodReport.Length>0?"没找到宝物，但带回了好吃的！":"今天两手空空，不过我看见了好多蝴蝶！";
-                if(HasGift) return "「"+Names[Last]+"」送给你！\n点一下宝物收下吧～";
-                return "带回了「"+Names[Last]+"」！"+Stories[Last];
+                if(Last==None) return Lang.T("想去小溪边走走，看看能捡到什么。");
+                if(Last==Recalled) return Lang.T("听见你叫我，我就赶回来啦！");
+                if(Last==Empty) return FoodReport.Length>0?Lang.T("没找到宝物，但带回了好吃的！"):Lang.T("今天两手空空，不过我看见了好多蝴蝶！");
+                if(HasGift) return Lang.T("「")+Names[Last]+Lang.T("」送给你！\n点一下宝物收下吧～");
+                return Lang.T("带回了「")+Names[Last]+Lang.T("」！")+Stories[Last];
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -41,15 +41,15 @@ namespace XiaoJiMaoDesktopPet
         }
         static string Benefit(int boost)
         {
-            return (boost>0?"轻快":"丰收")+Cooking.Grades[Math.Abs(boost)];
+            return (boost>0?Lang.T("轻快"):Lang.T("丰收"))+Cooking.Grades[Math.Abs(boost)];
         }
         protected override bool CommitCook(Recipe dish)
         {
-            if(pet.Trip.Away){Feedback="等小鸡毛回来再开锅吧。";return false;}
+            if(pet.Trip.Away){Feedback=Lang.T("等小鸡毛回来再开锅吧。");return false;}
             bool first=Pending!=null&&Made(dish.Id)==1&&Fresh.Add(dish.Id);
             if(Save!=null&&pet.Food.Spend(dish.Items.Select(i=>FoodCatalog.Ingredients[i]).ToArray(),Save))return true;
             if(first)Fresh.Remove(dish.Id);
-            Feedback="出锅未能保存，食材已退回。";
+            Feedback=Lang.T("出锅未能保存，食材已退回。");
             return false;
         }
 
@@ -58,10 +58,10 @@ namespace XiaoJiMaoDesktopPet
             var now=DateTime.Now;
             pet.ApplyElapsed(now);
             int wait=Pantry.Wait(pet,now);
-            if(pet.Trip.Away)Feedback="等小鸡毛回家再喂吧。";
-            else if(pet.IsFull)Feedback="小鸡毛已经吃饱了，先收好这份料理吧。";
-            else if(wait>0)Feedback="再等 "+wait+" 秒就能喂食了。";
-            else if(Ready!=null&&!Ready())Feedback="等小鸡毛站稳再喂吧。";
+            if(pet.Trip.Away)Feedback=Lang.T("等小鸡毛回家再喂吧。");
+            else if(pet.IsFull)Feedback=Lang.T("小鸡毛已经吃饱了，先收好这份料理吧。");
+            else if(wait>0)Feedback=Lang.T("再等 ")+wait+Lang.T(" 秒就能喂食了。");
+            else if(Ready!=null&&!Ready())Feedback=Lang.T("等小鸡毛站稳再喂吧。");
             else return true;
             return false;
         }
@@ -76,7 +76,7 @@ namespace XiaoJiMaoDesktopPet
             nextBoost=old;
             if(old*proposed<0){
                 bool? replace=ReplaceBenefit==null?null:ReplaceBenefit(Benefit(old),dish.Effect);
-                if(!replace.HasValue){Feedback="已取消喂食，料理仍在。";return false;}
+                if(!replace.HasValue){Feedback=Lang.T("已取消喂食，料理仍在。");return false;}
                 if(replace.Value)nextBoost=proposed;
                 return CanEat();
             }
@@ -86,11 +86,11 @@ namespace XiaoJiMaoDesktopPet
 
         protected override bool CommitUse(Recipe dish,bool eat)
         {
-            Feedback="未能保存，料理仍在。";
+            Feedback=Lang.T("未能保存，料理仍在。");
             if(Save==null)return false;
             if(!eat){
                 if(!Save())return false;
-                Feedback="已丢弃一份，图鉴中的做过次数不变。";
+                Feedback=Lang.T("已丢弃一份，图鉴中的做过次数不变。");
                 return true;
             }
             return CommitMeal(delegate {
@@ -117,9 +117,9 @@ namespace XiaoJiMaoDesktopPet
             DateTime fed=pet.LastFed,updated=pet.LastUpdated;
             int warm=Warm,boost=pet.Trip.Boost;
             Meal meal=serve();
-            if(meal==null){Feedback="这份食物暂时不能喂。";return false;}
+            if(meal==null){Feedback=Lang.T("这份食物暂时不能喂。");return false;}
             if(!Save()){
-                Feedback="未能保存，食物已放回食物篮。";
+                Feedback=Lang.T("未能保存，食物已放回食物篮。");
                 pet.Hunger=hunger;pet.Affection=affection;pet.Mood=mood;pet.Energy=energy;pet.Curiosity=curiosity;
                 pet.LastFed=fed;pet.LastUpdated=updated;Warm=warm;pet.Trip.Boost=boost;
                 foreach(string line in snapshot){

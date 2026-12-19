@@ -24,14 +24,14 @@ namespace XiaoJiMaoDesktopPet
         {
             state.ApplyElapsed();
             if(state.PlayAffectionGain>0)return true;
-            playMessage="太饿了，先吃点东西吧～";
+            playMessage=Lang.T("太饿了，先吃点东西吧～");
             return false;
         }
 
         private void Play()
         {
             if(Playing || closing || Travelling || controller.Mouse.Current!=Gesture.None)return;
-            if(controller.IsFalling || Serving) { Say("等我一下，马上就好～"); return; }
+            if(controller.IsFalling || Serving) { Say(Lang.T("等我一下，马上就好～")); return; }
             if(!CanStartRound()) { Say(playMessage); playMessage=null; return; }
 
             playInvited=controller.Behavior.Request==Invitation.Play;
@@ -130,8 +130,8 @@ namespace XiaoJiMaoDesktopPet
             state.ApplyElapsed();
             if(playSession.Active)state.RunBest=playSession.Race.Best;
             else state.CatchBest=playGame.Best;
-            if(state.PlayAffectionGain==0) playBoard.SummaryNote="肚子饿啦，先吃点东西吧～";
-            else if(controller.Time-lastPlayReward<15) playBoard.SummaryNote="这局只计分，休息一下～";
+            if(state.PlayAffectionGain==0) playBoard.SummaryNote=Lang.T("肚子饿啦，先吃点东西吧～");
+            else if(controller.Time-lastPlayReward<15) playBoard.SummaryNote=Lang.T("这局只计分，休息一下～");
             else
             {
                 var before=DiningPanel.Values(state);
@@ -140,7 +140,7 @@ namespace XiaoJiMaoDesktopPet
                 playBoard.SummaryNote=DiningPanel.Changes(before,state);
             }
             playInvited=false;
-            if(!state.Save(stateFile))playMessage="这次进度暂未保存，会自动重试。";
+            if(!state.Save(stateFile))playMessage=Lang.T("这次进度暂未保存，会自动重试。");
             RefreshProfile();
         }
 

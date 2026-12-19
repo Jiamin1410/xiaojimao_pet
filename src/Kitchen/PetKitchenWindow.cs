@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using XiaoJiMaoDesktopPet.Combined;
@@ -46,7 +46,7 @@ namespace XiaoJiMaoDesktopPet
                 }
                 double scale=Math.Min(1,Math.Min(width/DiningPanel.PanelWidth,(area.Height-64)/DiningPanel.H));
                 kitchenWindow=new Window {
-                    Title="小鸡毛 · 食物篮与小厨房",Icon=Sprites.Meals[18],
+                    Title=Lang.T("小鸡毛 · 食物篮与小厨房"),Icon=Sprites.Meals[18],
                     SizeToContent=SizeToContent.WidthAndHeight,ResizeMode=ResizeMode.CanMinimize,
                     WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=kitchenPanel.Background,
                     Content=new Viewbox {Child=kitchenPanel,Width=DiningPanel.PanelWidth*scale,Height=DiningPanel.H*scale}
@@ -84,8 +84,8 @@ namespace XiaoJiMaoDesktopPet
         private bool? ConfirmBenefit(string oldEffect,string newEffect)
         {
             var choice=MessageBox.Show(kitchenWindow,
-                "下次探险已有「"+oldEffect+"」，要换成「"+newEffect+"」吗？\n\n选“否”会照常喂食，保留原效果。选“取消”会收回料理。",
-                "下次探险效果",MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.No);
+                Lang.T("下次探险已有「")+oldEffect+Lang.T("」，要换成「")+newEffect+Lang.T("」吗？\n\n选“否”会照常喂食，保留原效果。选“取消”会收回料理。"),
+                Lang.T("下次探险效果"),MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.No);
             if(choice==MessageBoxResult.Cancel)return null;
             return choice==MessageBoxResult.Yes;
         }

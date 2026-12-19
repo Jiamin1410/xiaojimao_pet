@@ -18,15 +18,18 @@ namespace XiaoJiMaoDesktopPet
             "圣诞快乐！帽尖上落了一朵小雪花！",
             "我的袜子里多了一块小饼干！","嘘，窗边有驯鹿的脚印！","小白说，第一片雪要和你一起看。");
 
-        internal readonly string Name, Action, Greeting;
+        internal string Name { get { return Lang.T(_Name); } }
+        internal string Greeting { get { return Lang.T(_Greeting); } }
+        internal readonly string Action;
+        readonly string _Name, _Greeting;
         private readonly string[] replies;
 
         private Festival(string name,string action,string greeting,params string[] replies)
         {
-            Name=name; Action=action; Greeting=greeting; this.replies=replies;
+            _Name=name; Action=action; _Greeting=greeting; this.replies=replies;
         }
 
-        internal string Reply(int pats) { return replies[pats%replies.Length]; }
+        internal string Reply(int pats) { return Lang.T(replies[pats%replies.Length]); }
 
         internal static Festival On(DateTime local)
         {

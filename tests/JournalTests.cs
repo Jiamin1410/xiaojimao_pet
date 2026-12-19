@@ -16,7 +16,7 @@ namespace XiaoJiMaoDesktopPet
         {
             public override int Next(int max){return 0;}
         }
-        static void Click(TravelBook book,params string[] labels)
+        internal static void Click(TravelBook book,params string[] labels)
         {
             foreach(string label in labels){
                 Button b=DiningTests.Find(book.Surface,label);
@@ -201,7 +201,7 @@ namespace XiaoJiMaoDesktopPet
             book.Close();
         }
 
-        static void Capture(TravelBook book,string name)
+        internal static void Capture(TravelBook book,string name)
         {
             Canvas root=book.Surface;
             root.Measure(new Size(540,664));

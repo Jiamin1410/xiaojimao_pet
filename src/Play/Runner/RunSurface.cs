@@ -88,7 +88,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             Visibility=Visibility.Collapsed;
             RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.NearestNeighbor);
             RenderOptions.SetEdgeMode(this,EdgeMode.Aliased);
-            Menu.Games.Register("桌面跑酷",TrailArt.Flag[0],EnterRace);
+            Menu.Games.Register(Lang.T("桌面跑酷"),TrailArt.Flag[0],EnterRace);
             Menu.Changed+=Notify;
             MouseMove+=delegate(object sender,MouseEventArgs e) {
                 var hit=Hit(e.GetPosition(this));

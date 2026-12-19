@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -21,16 +21,17 @@ namespace XiaoJiMaoDesktopPet
         static readonly int[] DailyStaples={12,13,14}; // Egg, rice and potato
         static readonly int[] DailySides={1,2,3}; // Bread, carrot and apple
         static readonly int[] DailyRare=FoodCatalog.Rare.Where(id=>id!=6).ToArray();
-        static readonly string[] Labels={"一般","喜欢","最爱","不太喜欢","讨厌"};
-        static readonly string[] Notes={
+        static readonly Lang.Catalog LabelsText=new Lang.Catalog("一般","喜欢","最爱","不太喜欢","讨厌");
+        static string[] Labels { get { return LabelsText.Current; } }
+        static readonly Lang.Catalog NotesText=new Lang.Catalog(
             "玉米粒一颗一颗的，嚼起来脆脆的。","面包边也给我留一点嘛！","我把最后一小截藏起来了。",
             "咬一口，咔嚓！","喝完会有一圈白胡子。","草莓尖尖给你，我吃剩下的。",
             "我可以把这根骨头埋起来吗？","隔着背包都能闻到香味！","奶油沾到鼻尖上啦。",
             "一小勺就很甜啦。","刚才我是不是变色了？","肚子里也亮起小星星啦！",
             "软软的蛋黄最香啦。","一粒米也没落下！","土豆绵绵的，好暖和。","闻到小溪的味道啦。","再来一小块奶酪吧！",
             "粉色那颗有花香！","鼻尖冰冰的，嘴里甜甜的。","咔嚓！尾巴也脆脆的。",
-            "剥开还有热气呢。","轻轻戳一下，蛋黄就流出来啦。","咬到一颗流星！","小白教我剥成一朵小花。"
-        };
+            "剥开还有热气呢。","轻轻戳一下，蛋黄就流出来啦。","咬到一颗流星！","小白教我剥成一朵小花。");
+        static string[] Notes { get { return NotesText.Current; } }
         // Corresponds to the six traits in Personality. Each food keeps its first rolled taste.
         static readonly int[][] Favourites={
             new[]{4,6},new[]{3,7},new[]{8,7},new[]{4,9},new[]{10,11},new[]{5,6}
@@ -86,9 +87,9 @@ namespace XiaoJiMaoDesktopPet
         {
             switch(tastes[i])
             {
-                case Taste.Favourite: return "最爱"+FoodCatalog.Names[i]+"了！"+Notes[i];
-                case Taste.Dislike: return "唔……下次可以换个口味吗？";
-                case Taste.Hate: return "闻了一下，还是留给你吧。";
+                case Taste.Favourite: return string.Format(Lang.T("最爱{0}了！{1}"),FoodCatalog.Names[i],Notes[i]);
+                case Taste.Dislike: return Lang.T("唔……下次可以换个口味吗？");
+                case Taste.Hate: return Lang.T("闻了一下，还是留给你吧。");
                 default: return Notes[i];
             }
         }
@@ -233,7 +234,7 @@ namespace XiaoJiMaoDesktopPet
             if(invited)pet.AnswerInvitation();
             pet.LastFed=local;
             pet.Personality.Learn(Trait.Foodie,utc);
-            meal.Message=invited?"你还记得我的零食呀 ♡":Comment(id);
+            meal.Message=invited?Lang.T("你还记得我的零食呀 ♡"):Comment(id);
             if(favourite) meal.Reaction="Jump";
             else if(taste==Taste.Like) meal.Reaction="Petting";
             else if(taste==Taste.Dislike) meal.Reaction="Pout";
@@ -241,12 +242,12 @@ namespace XiaoJiMaoDesktopPet
             {
                 int surprise=rng.Next(3);
                 meal.Reaction=new[]{"Wave","Jump","Expect"}[surprise];
-                meal.Message=new[]{"咦？爪子自己挥起来了！","脚底好像装了弹簧！","刚才有颗星星飞过去了？"}[surprise];
+                meal.Message=new[]{Lang.T("咦？爪子自己挥起来了！"),Lang.T("脚底好像装了弹簧！"),Lang.T("刚才有颗星星飞过去了？")}[surprise];
             }
             if(streak>=3)
             {
                 meal.Reaction="Pout";
-                meal.Message=streak>=5?"有点吃腻了，额外加成减半啦。":"又是"+FoodCatalog.Names[id]+"呀，换个口味嘛～";
+                meal.Message=streak>=5?Lang.T("有点吃腻了，额外加成减半啦。"):Lang.T("又是")+FoodCatalog.Names[id]+Lang.T("呀，换个口味嘛～");
             }
             return meal;
         }
@@ -258,7 +259,7 @@ namespace XiaoJiMaoDesktopPet
             streak=last==id&&hours>=0&&hours<6?Math.Min(5,streak+1):1;
             last=id;
             var meal=new Meal {Food=id,Gain=Math.Min(100-pet.Hunger,r.Hunger),
-                Message=r.Bad?"呜……味道怪怪的。":r.Name+"，好香呀！",Reaction=r.Bad?"Pout":r.Loves>0?"Jump":"Petting"};
+                Message=r.Bad?Lang.T("呜……味道怪怪的。"):r.Name+Lang.T("，好香呀！"),Reaction=r.Bad?"Pout":r.Loves>0?"Jump":"Petting"};
             pet.Hunger+=meal.Gain;
             pet.LastFed=now;
             double bonus=r.Bonus*(streak>=5&&!r.Bad?0.5:1);
@@ -268,7 +269,7 @@ namespace XiaoJiMaoDesktopPet
                 pet.Personality.Learn(Trait.Foodie,now.ToUniversalTime());
                 if(streak>=3){
                     meal.Reaction="Pout";
-                    meal.Message=streak>=5?"有点吃腻了，额外加成减半啦。":"下次换道菜吧～";
+                    meal.Message=streak>=5?Lang.T("有点吃腻了，额外加成减半啦。"):Lang.T("下次换道菜吧～");
                 }
             }
             switch(r.Attribute){

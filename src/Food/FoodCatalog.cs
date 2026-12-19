@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace XiaoJiMaoDesktopPet
 {
@@ -25,11 +25,11 @@ namespace XiaoJiMaoDesktopPet
             Array.IndexOf(Rare,id)>=0||id==15?1:id==11?3:2;}
         internal const int FullHunger=85;
         internal const int FeedingAffection=3;
-        internal static readonly string[] Names={
+        static readonly Lang.Catalog NamesText=new Lang.Catalog(
             "玉米","小面包","胡萝卜","苹果","牛奶","草莓","骨头饼干","大鸡腿",
             "草莓蛋糕","蜂蜜罐","神秘蘑菇","星星布丁","鸡蛋","大米","土豆","鲜鱼","奶酪",
-            "樱花团子","牧场冰淇淋","香酥炸虾","糖炒栗子","温泉蛋","星空软糖","济州蜜橘"
-        };
+            "樱花团子","牧场冰淇淋","香酥炸虾","糖炒栗子","温泉蛋","星空软糖","济州蜜橘");
+        internal static string[] Names { get { return NamesText.Current; } }
         static readonly int[] Nutrition={10,18,9,9,10,7,12,24,20,10,7,20,10,12,11,16,10, 14,12,20,16,15,8,10};
         static readonly int[] Mood={0,1,0,3,0,7,0,5,25,0,0,15,0,0,0,0,0, 8,16,6,4,0,8,6};
         static readonly int[] Energy={0,0,3,0,9,0,0,0,0,15,0,15,3,0,4,0,0, 0,0,0,8,12,0,0};

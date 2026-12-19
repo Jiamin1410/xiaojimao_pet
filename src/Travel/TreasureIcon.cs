@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -20,7 +20,7 @@ namespace XiaoJiMaoDesktopPet
         {
             var sheet=TravelArt.Read(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"assets","expedition","treasures.png"));
             if(sheet.PixelWidth!=192 || sheet.PixelHeight!=144)
-                throw new InvalidDataException("宝物图集应为 192×144 像素");
+                throw new InvalidDataException(Lang.T("宝物图集应为 192×144 像素"));
             var items=new BitmapSource[Expedition.Names.Length];
             for(int i=0;i<items.Length;i++)
             {
@@ -77,7 +77,7 @@ namespace XiaoJiMaoDesktopPet
         internal void Present(int id,double now)
         {
             icon=TreasureIcon.Frame(id);
-            ToolTip="点击收下「"+Expedition.Names[id]+"」";
+            ToolTip=Lang.T("点击收下「")+Expedition.Names[id]+Lang.T("」");
             collected=false;
             start=now;
             elapsed=0;

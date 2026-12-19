@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,12 +10,13 @@ namespace XiaoJiMaoDesktopPet
 
     internal sealed class Personality
     {
-        internal static readonly string[] Labels={"黏人","活泼","贪吃","慵懒","好奇","傲娇"};
-        internal static readonly string[] Descriptions={
+        static readonly Lang.Catalog LabelsText=new Lang.Catalog("黏人","活泼","贪吃","慵懒","好奇","傲娇");
+        internal static string[] Labels { get { return LabelsText.Current; } }
+        static readonly Lang.Catalog DescriptionsText=new Lang.Catalog(
             "你在旁边，我就想把脑袋凑过来。","只要你喊我玩，我就有使不完的劲！",
             "你刚刚是不是拆了一包好吃的？","最舒服的事，是在你身边打个盹。","下次出门，我想沿着小溪走远一点。",
-            "我只是刚好路过你身边，真的。"
-        };
+            "我只是刚好路过你身边，真的。");
+        internal static string[] Descriptions { get { return DescriptionsText.Current; } }
         // Scores are stored in tenths. A burst of clicks counts as only one lesson.
         private readonly int[] scores=new int[6], hours=new int[24];
         private readonly long[] learned=new long[6];

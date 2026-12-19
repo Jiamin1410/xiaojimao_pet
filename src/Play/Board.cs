@@ -58,7 +58,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         {
             this.assets=assets; this.game=game;
             layers=new VisualCollection(this) { pickups,trampoline,player,effects,strip };
-            Games.Register("接住小鸡毛",Art.Beds[0],game.Prepare);
+            Games.Register(Lang.T("接住小鸡毛"),Art.Beds[0],game.Prepare);
             Width=game.Width; Height=game.Height;
             ClipToBounds=true;
             RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.NearestNeighbor);

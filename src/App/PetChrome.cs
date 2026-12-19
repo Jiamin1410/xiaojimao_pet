@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -48,29 +48,29 @@ namespace XiaoJiMaoDesktopPet
         }
         private string StatusHint()
         {
-            if(state.Kitchen.Pending!=null)return state.Kitchen.Pending.Bad?"唔……这次闻起来有点怪。":"出锅啦，闻起来好香呀～";
-            if(state.Kitchen.Busy)return "咕嘟咕嘟，好期待呀！";
+            if(state.Kitchen.Pending!=null)return state.Kitchen.Pending.Bad?Lang.T("唔……这次闻起来有点怪。"):Lang.T("出锅啦，闻起来好香呀～");
+            if(state.Kitchen.Busy)return Lang.T("咕嘟咕嘟，好期待呀！");
             switch(controller.Behavior.Request){
-                case Invitation.Play:return "陪我玩一会儿，好不好？";
-                case Invitation.Snack:return "想吃一口小零食～";
-                case Invitation.Pet:return "摸摸我的脑袋吧～";
+                case Invitation.Play:return Lang.T("陪我玩一会儿，好不好？");
+                case Invitation.Snack:return Lang.T("想吃一口小零食～");
+                case Invitation.Pet:return Lang.T("摸摸我的脑袋吧～");
             }
-            if(state.Hunger<PetAttributes.LowHunger)return "太饿啦，先吃点东西再玩吧。";
-            if(state.IsFull)return "肚子饱饱的，等一会儿再喂吧。";
-            if(state.IsTired)return "有点累了，想吃点补充精力的。";
-            if(state.Mood<55)return "今天想吃点甜的～";
-            if(state.CanCall&&state.DesktopCalls&&!callUnavailable)return "桌面右键菜单旁点「呼唤小鸡毛」";
-            return IsNight()?"有点困了，明早再一起玩吧。":"今天想做点什么好吃的？";
+            if(state.Hunger<PetAttributes.LowHunger)return Lang.T("太饿啦，先吃点东西再玩吧。");
+            if(state.IsFull)return Lang.T("肚子饱饱的，等一会儿再喂吧。");
+            if(state.IsTired)return Lang.T("有点累了，想吃点补充精力的。");
+            if(state.Mood<55)return Lang.T("今天想吃点甜的～");
+            if(state.CanCall&&state.DesktopCalls&&!callUnavailable)return Lang.T("桌面右键菜单旁点「呼唤小鸡毛」");
+            return IsNight()?Lang.T("有点困了，明早再一起玩吧。"):Lang.T("今天想做点什么好吃的？");
         }
         private void RefreshStatus()
         {
             RefreshProfile();
             SyncDesktopCall();
             bool night=IsNight();
-            modeText.Text=statusOpen?"":state.Personality.Today!=null?state.Personality.Today.Name:night?"☾ 夜晚":"☀ 白天";
+            modeText.Text=statusOpen?"":state.Personality.Today!=null?state.Personality.Today.Name:night?Lang.T("☾ 夜晚"):Lang.T("☀ 白天");
             lastHint=StatusHint();
             actionBar.Child=DiningPanel.Shortcuts(state,statusOpen,!state.Food.Claimed(DateTime.Now),Feed,Play,OpenBook,ToggleStatus);
-            statusCard.Child=statusOpen?DiningPanel.StatusCard(state,lastHint,night,BondLabel()):null;
+            statusCard.Child=statusOpen?DiningPanel.StatusCard(state,lastHint,night,BondLabel(),SwitchLanguage):null;
             PositionChrome();
         }
 

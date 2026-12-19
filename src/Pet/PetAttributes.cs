@@ -31,6 +31,7 @@ namespace XiaoJiMaoDesktopPet {
         }
         public TimeSpan Absence {get;private set;}
         public bool Roaming = true;
+        public bool English;
         public bool DesktopCalls = true;
         public DateTime LastUpdated = DateTime.Now;
         public DateTime LastFed = DateTime.MinValue;
@@ -139,6 +140,7 @@ namespace XiaoJiMaoDesktopPet {
                     if (pair[0] == "Curiosity" && double.TryParse(pair[1], NumberStyles.Float, CultureInfo.InvariantCulture, out number)) value.Curiosity = Clamp(number);
                     if (pair[0] == "DesktopCalls") value.DesktopCalls = pair[1] != "false";
                     if (pair[0] == "Roaming") value.Roaming = pair[1] != "false";
+                    if (pair[0] == "Language") value.English = pair[1] == "en";
                     if (pair[0] == "Left" && double.TryParse(pair[1], NumberStyles.Float, CultureInfo.InvariantCulture, out number) && !double.IsInfinity(number)) value.Left = number;
                     if (pair[0] == "Top" && double.TryParse(pair[1], NumberStyles.Float, CultureInfo.InvariantCulture, out number) && !double.IsInfinity(number)) value.Top = number;
                     if (pair[0] == "LastUpdated" && DateTime.TryParse(pair[1], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out date)) value.LastUpdated = date;
@@ -164,6 +166,7 @@ namespace XiaoJiMaoDesktopPet {
                 "RunBest=" + RunBest.ToString(CultureInfo.InvariantCulture),
                 "DesktopCalls=" + DesktopCalls.ToString().ToLowerInvariant(),
                 "Roaming=" + Roaming.ToString().ToLowerInvariant(),
+                "Language=" + (English ? "en" : "zh"),
                 "LastUpdated=" + LastUpdated.ToString("o", CultureInfo.InvariantCulture),
                 "LastFed=" + LastFed.ToString("o", CultureInfo.InvariantCulture),
                 "Left=" + Left.ToString("F1", CultureInfo.InvariantCulture),

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,14 +7,17 @@ namespace XiaoJiMaoDesktopPet.Kitchen
     // Ingredient IDs in saved recipes map to the pantry through FoodCatalog.Ingredients.
     internal static class Cooking
     {
-        internal static readonly string[] Names={"玉米","小面包","胡萝卜","苹果","牛奶","草莓","大鸡腿","蜂蜜",
-            "神秘蘑菇","鸡蛋","大米","土豆","鲜鱼","奶酪"};
-        internal static readonly string[] Effects={"","轻快","丰收","亲昵"};
+        static readonly Lang.Catalog NamesText=new Lang.Catalog("玉米","小面包","胡萝卜","苹果","牛奶","草莓","大鸡腿","蜂蜜",
+            "神秘蘑菇","鸡蛋","大米","土豆","鲜鱼","奶酪");
+        internal static string[] Names { get { return NamesText.Current; } }
+        static readonly Lang.Catalog EffectsText=new Lang.Catalog("","轻快","丰收","亲昵");
+        internal static string[] Effects { get { return EffectsText.Current; } }
         internal static readonly string[] Grades={"","Ⅰ","Ⅱ","Ⅲ"};
         internal static readonly int[] Points={0,0,1,0,0,3,0,3,2,0,0,1,2,0};
-        internal static readonly string[] Dishes={"糟糕的料理","烤玉米","远行便当","花园下午茶","奶酪焗鱼","鸡肉盖饭",
+        static readonly Lang.Catalog DishesText=new Lang.Catalog("糟糕的料理","烤玉米","远行便当","花园下午茶","奶酪焗鱼","鸡肉盖饭",
             "草莓吐司","田园炖鸡","蛋炒饭","鲜鱼饭团","芝士三明治","奶油浓汤","水果奶昔","蜂蜜苹果","野餐饭团",
-            "香煎鱼排","烤鸡拼盘","烤面包片","暖心炖菜","鲜果拼盘","野餐小点"};
+            "香煎鱼排","烤鸡拼盘","烤面包片","暖心炖菜","鲜果拼盘","野餐小点");
+        internal static string[] Dishes { get { return DishesText.Current; } }
         static readonly string[] Stat={"心情","","精力","心情","好奇","精力","心情","精力","精力","好奇","亲密",
             "精力","心情","心情","精力","好奇","精力","心情","精力","心情","亲密"};
         static readonly int[] Base={-6,0,28,30,25,22,22,22,16,18,5,18,18,18,12,14,14,12,12,12,3};
@@ -91,7 +94,7 @@ namespace XiaoJiMaoDesktopPet.Kitchen
 
         internal static Recipe Resolve(int[] pot,Func<int,bool> favourite)
         {
-            if(!Valid(pot)) throw new ArgumentException("原料组合不合法");
+            if(!Valid(pot)) throw new ArgumentException(Lang.T("原料组合不合法"));
             return Build(pot,Dish(pot),favourite);
         }
 
@@ -133,21 +136,21 @@ namespace XiaoJiMaoDesktopPet.Kitchen
         internal bool Bad {get{return Id==0;}}
         internal string Name {get{return Cooking.Dishes[Id];}}
         internal string Effect {get{return Cooking.Effects[Kind]+Cooking.Grades[Tier];}}
-        internal string Stats {get{return "饱腹 +"+Hunger+(Bonus==0?"":"     "+Attribute+(Bonus>0?" +":" ")+Bonus);}}
+        internal string Stats {get{return Lang.T("饱腹 +")+Hunger+(Bonus==0?"":"     "+Lang.T(Attribute)+(Bonus>0?" +":" ")+Bonus);}}
         internal string Detail
         {
             get
             {
                 if(Bad)
                 {
-                    if(Items==null)return "这份料理的味道让小鸡毛皱起了眉头。";
+                    if(Items==null)return Lang.T("这份料理的味道让小鸡毛皱起了眉头。");
                     var mains=Items.Where(Cooking.SavouryMain).Distinct().Select(i=>Cooking.Names[i]);
-                    return "甜甜的果味和"+string.Join("、",mains)+"不太搭……";
+                    return Lang.T("甜甜的果味和")+string.Join(Lang.T("、"),mains)+Lang.T("不太搭……");
                 }
-                if(Kind==1) return "下次探险缩短 "+(Tier*30)+" 分钟";
-                if(Kind==2) return "下次探险额外带回"+(Tier==3?"普通、稀有食物各 1 份":Tier+" 份普通食物");
-                if(Kind==3) return "接下来 "+Tier+" 次回应主动邀请，每次亲密 +2";
-                return Cancelled?"食材效果相互抵消，基础属性保留。":"没有额外效果";
+                if(Kind==1) return Lang.T("下次探险缩短 ")+(Tier*30)+Lang.T(" 分钟");
+                if(Kind==2) return Lang.T("下次探险额外带回")+(Tier==3?Lang.T("普通、稀有食物各 1 份"):Tier+Lang.T(" 份普通食物"));
+                if(Kind==3) return Lang.T("接下来 ")+Tier+Lang.T(" 次回应主动邀请，每次亲密 +2");
+                return Cancelled?Lang.T("食材效果相互抵消，基础属性保留。"):Lang.T("没有额外效果");
             }
         }
     }

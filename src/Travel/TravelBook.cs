@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -64,7 +64,7 @@ namespace XiaoJiMaoDesktopPet
             this.trip=trip;
             this.standing=standing;
             this.change=change;
-            Title="小鸡毛的旅行手帐";
+            Title=Lang.T("小鸡毛的旅行手帐");
             WindowStartupLocation=WindowStartupLocation.CenterScreen;
             WindowStyle=WindowStyle.None;
             AllowsTransparency=true;
@@ -174,14 +174,14 @@ namespace XiaoJiMaoDesktopPet
 
         void Dispatch()
         {
-            string state=trip.Away?"旅途中":trip.HasGift?"礼物待领取":page==Page.Cards?"准备出发":"翻看手帐";
+            string state=trip.Away?Lang.T("旅途中"):trip.HasGift?Lang.T("礼物待领取"):page==Page.Cards?Lang.T("准备出发"):Lang.T("翻看手帐");
             Block(Surface,414,503,8,8,trip.Away?"#459cc0":trip.HasGift?"#e98f2b":Pine);
             Words(Surface,state,427,494,78,24,14,Muted);
             if(confirmRecall)
             {
-                Words(Surface,"现在回来就没有纪念品、食物和印章了。",136,520,360,40);
-                ActionButton("继续旅行",false,()=>{confirmRecall=false;Render();});
-                ActionButton("确认叫回",true,()=>change(true,trip.Route));
+                Words(Surface,Lang.T("现在回来就没有纪念品、食物和印章了。"),136,520,360,40);
+                ActionButton(Lang.T("继续旅行"),false,()=>{confirmRecall=false;Render();});
+                ActionButton(Lang.T("确认叫回"),true,()=>change(true,trip.Route));
                 return;
             }
             if(trip.Away)
@@ -190,42 +190,42 @@ namespace XiaoJiMaoDesktopPet
                 Block(Surface,136,558,354,5,Cream);
                 progress=Block(Surface,136,558,1,5,Green);
                 UpdateClock();
-                ActionButton("提前叫回",false,()=>{confirmRecall=true;Render();});
-                ActionButton("继续旅行",true,Close);
+                ActionButton(Lang.T("提前叫回"),false,()=>{confirmRecall=true;Render();});
+                ActionButton(Lang.T("继续旅行"),true,Close);
                 return;
             }
-            string message=trip.HasGift && page==Page.Place?"点一下我头顶的礼物，就能把它收进手帐啦！":
-                trip.HasGift?"点一下我头顶的「"+Expedition.Names[trip.Last]+"」，收下礼物吧！":
-                page==Page.Album?(routes.All(r=>trip.Record(r).Visits>0)?"七枚印章都集齐啦！":"点开一枚印章，看看我们带回来的宝贝吧。"):
-                page==Page.Letter?"小白的信，我一封也舍不得扔。":
-                page==Page.Return?(trip.Last<0?trip.Report:"礼物收好啦，下一趟想去哪儿？"):page==Page.Place?Place.TrailNote:
-                picked?"我选"+Place.Name+"，就去这儿吧！":
-                duo && Together?"这次我们一起入镜啦！":Place.TrailNote;
+            string message=trip.HasGift && page==Page.Place?Lang.T("点一下我头顶的礼物，就能把它收进手帐啦！"):
+                trip.HasGift?Lang.T("点一下我头顶的「")+Expedition.Names[trip.Last]+Lang.T("」，收下礼物吧！"):
+                page==Page.Album?(routes.All(r=>trip.Record(r).Visits>0)?Lang.T("七枚印章都集齐啦！"):Lang.T("点开一枚印章，看看我们带回来的宝贝吧。")):
+                page==Page.Letter?Lang.T("小白的信，我一封也舍不得扔。"):
+                page==Page.Return?(trip.Last<0?trip.Report:Lang.T("礼物收好啦，下一趟想去哪儿？")):page==Page.Place?Place.TrailNote:
+                picked?Lang.T("我选")+Place.Name+Lang.T("，就去这儿吧！"):
+                duo && Together?Lang.T("这次我们一起入镜啦！"):Place.TrailNote;
             if(trip.Boost!=0 && page==Page.Cards && !trip.HasGift) message+="\n"+trip.Benefit;
             Words(Surface,message,136,517,361,45,16);
             if(trip.HasGift)
             {
                 bool receipt=page==Page.Return;
-                ActionButton(receipt?"看明信片":"归来记录",false,()=>{if(receipt)ShowPage(Page.Cards);else Refresh();});
-                ActionButton("去找小鸡毛",true,()=>change(false,null));
+                ActionButton(receipt?Lang.T("看明信片"):Lang.T("归来记录"),false,()=>{if(receipt)ShowPage(Page.Cards);else Refresh();});
+                ActionButton(Lang.T("去找小鸡毛"),true,()=>change(false,null));
             }
             else if(page==Page.Album)
             {
                 if(trip.Last!=Expedition.None)
-                    ActionButton("归来记录",false,()=>ShowPage(Page.Return));
-                else ActionButton("让它选",false,Pick,true);
-                ActionButton("返回明信片",true,()=>ShowPage(Page.Cards));
+                    ActionButton(Lang.T("归来记录"),false,()=>ShowPage(Page.Return));
+                else ActionButton(Lang.T("让它选"),false,Pick,true);
+                ActionButton(Lang.T("返回明信片"),true,()=>ShowPage(Page.Cards));
             }
             else if(page==Page.Letter || page==Page.Return)
             {
-                ActionButton("印章册",false,()=>ShowPage(Page.Album));
-                ActionButton("看明信片",true,()=>ShowPage(Page.Cards));
+                ActionButton(Lang.T("印章册"),false,()=>ShowPage(Page.Album));
+                ActionButton(Lang.T("看明信片"),true,()=>ShowPage(Page.Cards));
             }
             else
             {
-                if(page==Page.Place) ActionButton("看明信片",false,()=>ShowPage(Page.Cards));
-                else ActionButton("让它选",false,Pick,true);
-                ActionButton("出发去旅行",true,()=>change(false,Place));
+                if(page==Page.Place) ActionButton(Lang.T("看明信片"),false,()=>ShowPage(Page.Cards));
+                else ActionButton(Lang.T("让它选"),false,Pick,true);
+                ActionButton(Lang.T("出发去旅行"),true,()=>change(false,Place));
             }
         }
         internal void UpdateClock()
@@ -235,14 +235,15 @@ namespace XiaoJiMaoDesktopPet
             int mins=Math.Max(0,(int)Math.Ceiling(left.TotalMinutes));
             double fraction=Math.Max(0,Math.Min(1,1-left.TotalHours/trip.DurationHours));
             progress.Width=Math.Round(354*fraction);
-            string where=trip.Route==null?"旅行中":trip.Route.Name;
-            journey.Text=where+"  还剩 "+mins/60+"时"+mins%60+"分  ·  "+HomeTime+" 到家\n"+
-                (trip.Benefit!=""?trip.Benefit:fraction>.8?"我已经在回家的路上了！":fraction<.2?"刚出门，背包还是轻轻的。":"我在路边歇一会儿。");
+            string where=trip.Route==null?Lang.T("旅行中"):trip.Route.Name;
+            journey.Text=where+Lang.T("  还剩 ")+mins/60+Lang.T("时")+mins%60+Lang.T("分  ·  ")+HomeTime+Lang.T(" 到家\n")+
+                (trip.Benefit!=""?trip.Benefit:fraction>.8?Lang.T("我已经在回家的路上了！"):fraction<.2?Lang.T("刚出门，背包还是轻轻的。"):Lang.T("我在路边歇一会儿。"));
+            Lang.Fit(journey,362,42);
         }
 
         void Arrow(int x,int delta)
         {
-            var c=Raised(delta<0?"上一张明信片":"下一张明信片",x,209,36,44,Gold,()=>Turn(delta));
+            var c=Raised(delta<0?Lang.T("上一张明信片"):Lang.T("下一张明信片"),x,209,36,44,Gold,()=>Turn(delta));
             for(int j=0;j<5;j++)
             {
                 int left=15+delta*(j*2-4);
@@ -253,7 +254,7 @@ namespace XiaoJiMaoDesktopPet
         string Duration()
         {
             double hours=trip.Away && trip.Route!=Place?Place.Hours:trip.HoursFor(Place);
-            return hours<1?"30 分钟":hours.ToString("0.#")+" 小时";
+            return hours<1?Lang.T("30 分钟"):hours.ToString("0.#")+Lang.T(" 小时");
         }
         void DrawCards()
         {
@@ -261,14 +262,14 @@ namespace XiaoJiMaoDesktopPet
             {
                 Sheet();
                 Photo(Surface,standing,182,122,176,176);
-                Words(Surface,trip.Route==null?"小鸡毛还在旅途中":"小鸡毛正在"+trip.Route.Name,50,308,440,42,24,Ink,true);
-                Words(Surface,"这趟旅行按原计划回家，下次就能选明信片啦。",50,368,440,40,16,Pine,true);
+                Words(Surface,trip.Route==null?Lang.T("小鸡毛还在旅途中"):Lang.T("小鸡毛正在")+trip.Route.Name,50,308,440,42,24,Ink,true);
+                Words(Surface,Lang.T("这趟旅行按原计划回家，下次就能选明信片啦。"),50,368,440,40,16,Pine,true);
                 return;
             }
             Block(Surface,65,97,416,296,"#307f4e26");
             Block(Surface,62,94,416,296,Wood);
             Block(Surface,62,92,416,296,"#da975d");
-            var c=Hit(back?"翻回正面":"翻面读信",62,90,416,296,()=>{back=!back;Render();});
+            var c=Hit(back?Lang.T("翻回正面"):Lang.T("翻面读信"),62,90,416,296,()=>{back=!back;Render();});
             double down=0;
             ((Button)c.Parent).PreviewMouseLeftButtonDown+=delegate(object s,MouseButtonEventArgs e){down=e.GetPosition(Surface).X;};
             ((Button)c.Parent).PreviewMouseLeftButtonUp+=delegate(object s,MouseButtonEventArgs e){
@@ -288,10 +289,10 @@ namespace XiaoJiMaoDesktopPet
             {
                 Block(c,9,9,398,224,Tan);Block(c,10,10,396,222,Paper);
                 for(int j=0;j<2;j++) Block(c,32,119+j*35,352,1,Tan);
-                Words(c,"给小鸡毛",32,42,210,32,19,Pine);
+                Words(c,Lang.T("给小鸡毛"),32,42,210,32,19,Pine);
                 var lines=Place.Greeting.Split('\n');
                 for(int j=0;j<lines.Length;j++) Words(c,lines[j],32,86+j*35,352,32,17);
-                Words(c,Place.IsCape?"—— 小白":"寄自  "+Place.Name,248,168,143,32,16,Muted,true);
+                Words(c,Place.IsCape?Lang.T("—— 小白"):Lang.T("寄自  ")+Place.Name,248,168,143,32,16,Muted,true);
                 Block(c,325,27,58,48,Tan);
                 for(int j=0;j<6;j++){
                     Block(c,328+j*10,25,5,52,Tan);
@@ -306,11 +307,11 @@ namespace XiaoJiMaoDesktopPet
             Block(c,143,254,2,6,Muted);Block(c,143,258,5,2,Muted);
             Words(c,Duration(),160,236,100,46,16,Muted);
             Photo(c,TreasureIcon.Frame(back?8:10),295,246,26,26);
-            Words(c,back?"翻回正面":"翻面读信",325,236,82,46,16,Pine);
+            Words(c,back?Lang.T("翻回正面"):Lang.T("翻面读信"),325,236,82,46,16,Pine);
             for(int i=0;i<24;i++)Block(c,7+17*i,286,10,4,i%2==0?"#d46451":"#62919a");
             if(!trip.Away){Arrow(18,-1);Arrow(486,1);}
-            if(back) SmallButton("特产与纪念品",94,263,128,()=>ShowPage(Page.Place));
-            if(Together && !back) SmallButton(duo?"看原图":"看合影",81,108,86,()=>{duo=!duo;Render();});
+            if(back) SmallButton(Lang.T("特产与纪念品"),94,263,128,()=>ShowPage(Page.Place));
+            if(Together && !back) SmallButton(duo?Lang.T("看原图"):Lang.T("看合影"),81,108,86,()=>{duo=!duo;Render();});
             for(int i=0;i<routes.Length;i++)
             {
                 int n=i,x=40+i*67,y=i==index?405:407;
@@ -320,7 +321,7 @@ namespace XiaoJiMaoDesktopPet
                     Block(Surface,x-2,y-2,62,47,"#fff0a3");
                     for(int j=0;j<4;j++)Block(Surface,x+22+j*2,y-12+j*2,14-j*4,2,Dark);
                 }
-                var thumb=Hit(routes[i].Name,x,y,58,43,()=>Select(n,Page.Cards),routes[i].Name+" · "+routes[i].Hours+" 小时");
+                var thumb=Hit(routes[i].Name,x,y,58,43,()=>Select(n,Page.Cards),routes[i].Name+" · "+routes[i].Hours+Lang.T(" 小时"));
                 if(trip.Away){
                     ((Button)thumb.Parent).IsEnabled=false;
                     if(i!=index) thumb.Opacity=.5;

@@ -204,7 +204,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         void ScorePanel(RunSurface v,int digits)
         {
             Plate(v.HudLeft,v.HudY,70+digits*16,45,Paper);
-            Label("得分",v.HudLeft+31,v.HudY+20,16,Cocoa);
+            Label(Lang.T("得分"),v.HudLeft+31,v.HudY+20,16,Cocoa);
         }
         void RunHud(RunSurface v)
         {
@@ -352,8 +352,8 @@ namespace XiaoJiMaoDesktopPet.Catch
             double x=v.Race.X+62,y=v.Floor-157;
             Plate(x-75,y-23,150,46,Paper);
             Capsule(x-63,y-15,54,27,0xFFE19D,7,false);
-            Label("空格",x-36,y-2,14);
-            Label(paused?"继续":"开跑",x+19,y-3,16);
+            Label(Lang.T("空格"),x-36,y-2,14);
+            Label(paused?Lang.T("继续"):Lang.T("开跑"),x+19,y-3,16);
             for(int j=0;j<4;j++)Box(x+46+j*3,y-10+j*2,3,15-4*j,0x3D9056);
         }
         void StartFlag(RunSurface v,double x,double baseY,double scale,double phase)
@@ -401,14 +401,14 @@ namespace XiaoJiMaoDesktopPet.Catch
             double p=Ease(r.Age/.24),x=v.CardX,y=v.Floor-216+12*(1-p);
             dc.PushOpacity(p);
             Capsule(x-134,y-76,268,174,Paper,19,true);
-            Label(r.Record?"跑出新纪录！":"本局得分",x,y-55,15,0xAC4E38);
+            Label(r.Record?Lang.T("跑出新纪录！"):Lang.T("本局得分"),x,y-55,15,0xAC4E38);
             Label(r.Score.ToString(),x,y-22,31,Cocoa,true);
             bool note=!string.IsNullOrEmpty(SummaryNote);
-            Label("最佳  "+r.Best,x,y+(note?6:13),15);
+            Label(Lang.T("最佳  ")+r.Best,x,y+(note?6:13),15);
             if(note)Label(SummaryNote,x,y+29,12,0x77543B);
             Capsule(x-120,y+47,115,38,v.Hover==RunAction.Retry?0xFF9E6A:0xFFC081,15,false);
             Capsule(x+5,y+47,115,38,v.Hover==RunAction.Home?0xFFDF9B:0xF5EACF,15,false);
-            Label("再跑一次",x-63,y+65,15); Label("结束",x+62,y+65,15);
+            Label(Lang.T("再跑一次"),x-63,y+65,15); Label(Lang.T("结束"),x+62,y+65,15);
             dc.Pop();
         }
         void Bump(RunSurface v)

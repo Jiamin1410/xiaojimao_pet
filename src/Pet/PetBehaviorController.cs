@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 namespace XiaoJiMaoDesktopPet
 {
@@ -54,18 +54,18 @@ namespace XiaoJiMaoDesktopPet
             if(Request==Invitation.Play)
             {
                 Enter(PetMode.Interacting,"Jump",0,20);
-                Say(Profile.FavouriteHour==DateTime.Now.Hour?"到我们一起玩的时间啦！":"一起玩嘛！点点我～");
+                Say(Profile.FavouriteHour==DateTime.Now.Hour?Lang.T("到我们一起玩的时间啦！"):Lang.T("一起玩嘛！点点我～"));
             }
             else if(Request==Invitation.Snack)
             {
                 Enter(PetMode.Interacting,"Expect",0,20);
                 int snack=attributes.Food.RequestedSnack();
-                Say(snack==0?"想吃一小口……真的只吃一口！":"想吃一口"+FoodCatalog.Names[snack]+"，可以吗？");
+                Say(snack==0?Lang.T("想吃一小口……真的只吃一口！"):Lang.T("想吃一口")+FoodCatalog.Names[snack]+Lang.T("，可以吗？"));
             }
             else
             {
                 Enter(PetMode.Interacting,"Wave",0,20);
-                Say("忙完了吗？摸摸我好不好～");
+                Say(Lang.T("忙完了吗？摸摸我好不好～"));
             }
         }
 
@@ -144,7 +144,7 @@ namespace XiaoJiMaoDesktopPet
             else
             {
                 Enter(PetMode.Interacting,"Expect",0,20);
-                if(Profile.Has(Trait.Proud) && !Profile.Quiet) Say("我才没有跟着你呢……");
+                if(Profile.Has(Trait.Proud) && !Profile.Quiet) Say(Lang.T("我才没有跟着你呢……"));
             }
         }
 
@@ -154,7 +154,7 @@ namespace XiaoJiMaoDesktopPet
             {
                 peeked=true;
                 Enter(PetMode.Sleeping,"Peek",0,30);
-                if(!Profile.Quiet) Say("再睡五分钟嘛……");
+                if(!Profile.Quiet) Say(Lang.T("再睡五分钟嘛……"));
             }
             else Wake();
         }
@@ -166,21 +166,21 @@ namespace XiaoJiMaoDesktopPet
                 Profile.Tease(utc);
                 attributes.Mood=PetAttributes.Clamp(attributes.Mood-2);
                 Interact("Pout",0);
-                return "哼，轻一点嘛！";
+                return Lang.T("哼，轻一点嘛！");
             }
             if(inactivity>=1200) Profile.Learn(Trait.Proud,utc,false);
             bool upset=Profile.Upset(utc);
             if(!Profile.Soothe(utc))
             {
                 Interact("Pout",0);
-                return "……再摸一下就原谅你。";
+                return Lang.T("……再摸一下就原谅你。");
             }
             bool asked=Request==Invitation.Pet;
             if(asked)attributes.AnswerInvitation();
             Profile.Learn(Trait.Clingy,utc);
             attributes.Mood=PetAttributes.Clamp(attributes.Mood+(asked?4:1));
             Interact("Petting",0);
-            return upset?"好啦，不生气了～":asked?"等到你的摸摸啦 ♡":null;
+            return upset?Lang.T("好啦，不生气了～"):asked?Lang.T("等到你的摸摸啦 ♡"):null;
         }
 
         private void Enter(PetMode mode,string animation,double duration,int priority)

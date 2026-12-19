@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Interop;
@@ -101,13 +101,13 @@ namespace XiaoJiMaoDesktopPet
             if(festival!=null) return festival.Reply(attributes.Personality.Pets);
             if(attributes.Personality.Pets%12==0 && attributes.Trip.Last>=0 &&
                 attributes.Trip.Counts[attributes.Trip.Last]>0 && !attributes.Trip.HasGift)
-                return "还记得我带回来的「"+Expedition.Names[attributes.Trip.Last]+"」吗？";
+                return Lang.T("还记得我带回来的「")+Expedition.Names[attributes.Trip.Last]+Lang.T("」吗？");
             switch (attributes.Bond)
             {
-                case BondStage.Trusted: return "再摸一会儿嘛，我喜欢跟你待在一起 ♡";
-                case BondStage.Close: return "被你摸摸头，好舒服呀 ♡";
-                case BondStage.Familiar: return "你又来摸摸我啦～";
-                default: return "可以轻轻摸一下哦……";
+                case BondStage.Trusted: return Lang.T("再摸一会儿嘛，我喜欢跟你待在一起 ♡");
+                case BondStage.Close: return Lang.T("被你摸摸头，好舒服呀 ♡");
+                case BondStage.Familiar: return Lang.T("你又来摸摸我啦～");
+                default: return Lang.T("可以轻轻摸一下哦……");
             }
         }
         public Rect Area()

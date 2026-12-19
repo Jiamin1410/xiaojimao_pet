@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using XiaoJiMaoDesktopPet.Combined;
 using System.IO;
 using System.Text;
@@ -32,7 +32,7 @@ namespace XiaoJiMaoDesktopPet
             catch (Exception ex)
             {
                 try { File.WriteAllText(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.log"), ex.ToString()); } catch { }
-                System.Windows.MessageBox.Show(ex.ToString(), "小鸡毛启动失败");
+                System.Windows.MessageBox.Show(ex.ToString(), Lang.T("小鸡毛启动失败"));
             }
             }
         }
@@ -40,7 +40,7 @@ namespace XiaoJiMaoDesktopPet
 
     internal sealed partial class PetWindow : Window
     {
-        private const string HungerNotice = "太饿了，想吃点东西～";
+        private static string HungerNotice { get { return Lang.T("太饿了，想吃点东西～"); } }
         private const double TaskbarGap = 6;
         private const double ChromeGap = 6;
         [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -80,10 +80,11 @@ namespace XiaoJiMaoDesktopPet
         {
             stateFile = saveFile;
             state = PetAttributes.Load(stateFile);
+            Lang.English=state.English;
             bool anniversary=state.Personality.Visit(DateTime.Now);
             if(state.Personality.NextRequestUtc==DateTime.MinValue)
                 state.Personality.Schedule(DateTime.UtcNow,personalityRandom);
-            Title = "小鸡毛桌面宠物";
+            Title = Lang.T("小鸡毛桌面宠物");
             Width = 250;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
@@ -151,7 +152,7 @@ namespace XiaoJiMaoDesktopPet
                 UpdateFestival(DateTime.Today);
                 if(state.Personality.Visit(DateTime.Now) && IsVisible && !Travelling && !Playing && !state.Trip.HasGift &&
                     !state.Personality.Quiet && !messageTimer.IsEnabled && controller.Behavior.State==PetMode.Idle)
-                    Say("我们已经相伴 "+state.Personality.Days+" 天啦 ♡");
+                    Say(Lang.T("我们已经相伴 ")+state.Personality.Days+Lang.T(" 天啦 ♡"));
                 state.ApplyElapsed();
                 // EndPlay refreshes the hidden toolbar when it becomes visible.
                 if(!Playing)RefreshStatus();
@@ -165,24 +166,24 @@ namespace XiaoJiMaoDesktopPet
             {
                 var p=state.Personality;
                 if(controller.Behavior.TryHungerNotice(false)) Say(HungerNotice);
-                else if(p.Upset(DateTime.UtcNow)) {controller.Act("Pout",0); Say("还要轻轻摸我一下哦……");}
+                else if(p.Upset(DateTime.UtcNow)) {controller.Act("Pout",0); Say(Lang.T("还要轻轻摸我一下哦……"));}
                 else if(anniversary)
                 {
                     controller.Act("Jump",0);
-                    Say("我们已经相伴 "+p.Days+" 天啦 ♡");
+                    Say(Lang.T("我们已经相伴 ")+p.Days+Lang.T(" 天啦 ♡"));
                 }
                 else if(p.GreetingDue) return; // Wait until the pet is visible and free to greet.
                 else if(state.Absence.TotalHours>=24)
                 {
                     controller.Act("Jump",0);
-                    Say("你终于回来啦！我等你好久了！");
+                    Say(Lang.T("你终于回来啦！我等你好久了！"));
                 }
                 else if(state.Absence.TotalHours>=2)
                 {
                     controller.Act("Wave",0);
-                    Say("你回来啦！我在这儿～");
+                    Say(Lang.T("你回来啦！我在这儿～"));
                 }
-                else Say(IsNight()?"晚安，陪你一会儿 ♡":"今天也一起玩吧 ♡");
+                else Say(IsNight()?Lang.T("晚安，陪你一会儿 ♡"):Lang.T("今天也一起玩吧 ♡"));
             }
         }
 
@@ -210,30 +211,30 @@ namespace XiaoJiMaoDesktopPet
         private ContextMenu MakeMenu()
         {
             ContextMenu menu = new ContextMenu();
-            AddMenu(menu, "🍖 喂食", delegate { Feed(); });
-            AddMenu(menu, "🍲 小厨房", delegate { OpenKitchen(); });
-            AddMenu(menu, "♥ 玩耍", delegate { Play(); });
-            var call=new MenuItem {IsCheckable=true,ToolTip="在桌面空白处右键，点击菜单旁的「呼唤小鸡毛」"};
+            AddMenu(menu, Lang.T("🍖 喂食"), delegate { Feed(); });
+            AddMenu(menu, Lang.T("🍲 小厨房"), delegate { OpenKitchen(); });
+            AddMenu(menu, Lang.T("♥ 玩耍"), delegate { Play(); });
+            var call=new MenuItem {IsCheckable=true,ToolTip=Lang.T("在桌面空白处右键，点击菜单旁的「呼唤小鸡毛」")};
             menu.Items.Add(call);
             menu.Opened+=delegate {
                 call.IsEnabled=state.CanCall;
                 call.IsChecked=state.CanCall&&state.DesktopCalls&&!callUnavailable;
-                call.Header=!state.CanCall?"在桌面菜单旁显示呼唤（亲密 "+PetAttributes.CallAffection+"% 解锁）":
-                    callUnavailable?"在桌面菜单旁显示呼唤（点击重试）":"在桌面菜单旁显示呼唤";
+                call.Header=!state.CanCall?Lang.T("在桌面菜单旁显示呼唤（亲密 ")+PetAttributes.CallAffection+Lang.T("% 解锁）"):
+                    callUnavailable?Lang.T("在桌面菜单旁显示呼唤（点击重试）"):Lang.T("在桌面菜单旁显示呼唤");
             };
             call.Click+=delegate {
                 callUnavailable=false;
                 state.DesktopCalls=call.IsChecked;
                 RefreshStatus();
-                if(!callUnavailable)Say(state.DesktopCalls?"桌面菜单旁可以选「呼唤小鸡毛」啦！":"已关闭桌面呼唤按钮。");
-                if(!state.Save(stateFile))Say("这次设置未能保存。");
+                if(!callUnavailable)Say(state.DesktopCalls?Lang.T("桌面菜单旁可以选「呼唤小鸡毛」啦！"):Lang.T("已关闭桌面呼唤按钮。"));
+                if(!state.Save(stateFile))Say(Lang.T("这次设置未能保存。"));
             };
             menu.Items.Add(new Separator());
-            AddMenu(menu, "☰ 查看状态", delegate { ToggleStatus(); });
-            AddMenu(menu, "性格档案", ShowProfile);
-            AddMenu(menu, "出去探险 · 旅行手帐", OpenBook);
+            AddMenu(menu, Lang.T("☰ 查看状态"), delegate { ToggleStatus(); });
+            AddMenu(menu, Lang.T("性格档案"), ShowProfile);
+            AddMenu(menu, Lang.T("出去探险 · 旅行手帐"), OpenBook);
             menu.Items.Add(new Separator());
-            var quiet=new MenuItem {Header="安静陪伴",IsCheckable=true,IsChecked=state.Personality.Quiet};
+            var quiet=new MenuItem {Header=Lang.T("安静陪伴"),IsCheckable=true,IsChecked=state.Personality.Quiet};
             quiet.Click+=delegate {
                 state.Personality.Quiet=quiet.IsChecked;
                 controller.Behavior.CancelRequest();
@@ -242,11 +243,12 @@ namespace XiaoJiMaoDesktopPet
                 state.Save(stateFile);
             };
             menu.Items.Add(quiet);
-            MenuItem roaming = new MenuItem { Header="自主走动", IsCheckable=true, IsChecked=state.Roaming };
+            MenuItem roaming = new MenuItem { Header=Lang.T("自主走动"), IsCheckable=true, IsChecked=state.Roaming };
             roaming.Click += delegate {state.Roaming=roaming.IsChecked;state.Save(stateFile);};menu.Items.Add(roaming);
             menu.Items.Add(new Separator());
-            AddMenu(menu,"暂时隐藏",delegate { HidePet(); });
-            AddMenu(menu, "退出小鸡毛", delegate { Close(); });
+            AddMenu(menu,Lang.SwitchLabel,SwitchLanguage);
+            AddMenu(menu,Lang.T("暂时隐藏"),delegate { HidePet(); });
+            AddMenu(menu, Lang.T("退出小鸡毛"), delegate { Close(); });
             return menu;
         }
 
@@ -260,7 +262,7 @@ namespace XiaoJiMaoDesktopPet
         private void BuildTray()
         {
             tray = new Forms.NotifyIcon();
-            tray.Text = "小鸡毛桌面宠物";
+            tray.Text = Lang.T("小鸡毛桌面宠物");
             Drawing.Bitmap bitmap = new Drawing.Bitmap(32, 32);
             using (Drawing.Graphics g = Drawing.Graphics.FromImage(bitmap))
             {
@@ -277,27 +279,65 @@ namespace XiaoJiMaoDesktopPet
             IntPtr handle=bitmap.GetHicon();
             using(Drawing.Icon borrowed=Drawing.Icon.FromHandle(handle))tray.Icon=(Drawing.Icon)borrowed.Clone();
             DestroyIcon(handle);bitmap.Dispose();
+            BuildTrayMenu();
+            tray.DoubleClick += delegate { Dispatcher.BeginInvoke(new Action(ShowPet)); };
+            tray.Visible = true;
+        }
+
+        private void SwitchLanguage()
+        {
+            Lang.English=state.English=!state.English;
+            bool saved=state.Save(stateFile);
+            Title=Lang.T("小鸡毛桌面宠物");
+            dog.ContextMenu=ContextMenu=MakeMenu();
+            StopDesktopCall();
+            messageTimer.Stop();
+            speech.Text="";
+            speechBubble.Visibility=Visibility.Collapsed;
+            ClearEffect();
+            if(tray!=null){
+                BuildTrayMenu();
+                RefreshTrayText();
+            }
+            if(state.Trip.HasGift)reward.ToolTip=Lang.T("点击收下「")+Expedition.Names[state.Trip.Last]+Lang.T("」");
+            if(profileWindow!=null)profileWindow.Title=Lang.T("小鸡毛的性格档案");
+            if(kitchenWindow!=null){
+                kitchenWindow.Title=Lang.T("小鸡毛 · 食物篮与小厨房");
+                kitchenPanel.RefreshLanguage();
+            }
+            if(book!=null){
+                book.Title=Lang.T("小鸡毛的旅行手帐");
+                book.RefreshBenefit();
+            }
+            RefreshStatus();
+            if(!saved)Say(Lang.T("这次设置未能保存。"));
+        }
+
+        private void BuildTrayMenu()
+        {
+            var previous=tray.ContextMenuStrip;
             Forms.ContextMenuStrip menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("显示小鸡毛", null, delegate { Dispatcher.BeginInvoke(new Action(ShowPet)); });
-            menu.Items.Add("暂时隐藏", null, delegate { Dispatcher.BeginInvoke(new Action(HidePet)); });
-            var feedItem=menu.Items.Add("喂食", null, delegate { Dispatcher.BeginInvoke(new Action(delegate { if(!Travelling) ShowPet(); Feed(); })); });
-            var cookItem=menu.Items.Add("小厨房",null,delegate { Dispatcher.BeginInvoke(new Action(delegate { if(!Travelling){ShowPet();OpenKitchen();} })); });
-            var statusItem=menu.Items.Add("查看状态", null, delegate { Dispatcher.BeginInvoke(new Action(ShowStatus)); });
-            menu.Items.Add("性格档案",null,delegate { Dispatcher.BeginInvoke(new Action(ShowProfile)); });
-            var tripItem=menu.Items.Add("探险 · 旅行手帐", null, delegate { Dispatcher.BeginInvoke(new Action(OpenBook)); });
+            menu.Items.Add(Lang.T("显示小鸡毛"), null, delegate { Dispatcher.BeginInvoke(new Action(ShowPet)); });
+            menu.Items.Add(Lang.T("暂时隐藏"), null, delegate { Dispatcher.BeginInvoke(new Action(HidePet)); });
+            var feedItem=menu.Items.Add(Lang.T("喂食"), null, delegate { Dispatcher.BeginInvoke(new Action(delegate { if(!Travelling) ShowPet(); Feed(); })); });
+            var cookItem=menu.Items.Add(Lang.T("小厨房"),null,delegate { Dispatcher.BeginInvoke(new Action(delegate { if(!Travelling){ShowPet();OpenKitchen();} })); });
+            var statusItem=menu.Items.Add(Lang.T("查看状态"), null, delegate { Dispatcher.BeginInvoke(new Action(ShowStatus)); });
+            menu.Items.Add(Lang.T("性格档案"),null,delegate { Dispatcher.BeginInvoke(new Action(ShowProfile)); });
+            var tripItem=menu.Items.Add(Lang.T("探险 · 旅行手帐"), null, delegate { Dispatcher.BeginInvoke(new Action(OpenBook)); });
+            var language=menu.Items.Add(Lang.SwitchLabel,null,delegate { Dispatcher.BeginInvoke(new Action(SwitchLanguage)); });
             menu.Opening+=delegate {
+                language.Enabled=!Playing;
                 feedItem.Enabled=!crossing&&!Playing;
                 cookItem.Enabled=!Travelling&&!Playing;
                 statusItem.Enabled=tripItem.Enabled=!Playing;
-                feedItem.Text=state.Trip.Away?"食物篮 · 每日补给":"喂食";
-                tripItem.Text=state.Trip.Away?"查看行程 · 旅行手帐":"探险 · 旅行手帐";
-                menu.Items[0].Text=state.Trip.Away?"查看小鸡毛的行程":"显示小鸡毛";
+                feedItem.Text=state.Trip.Away?Lang.T("食物篮 · 每日补给"):Lang.T("喂食");
+                tripItem.Text=state.Trip.Away?Lang.T("查看行程 · 旅行手帐"):Lang.T("探险 · 旅行手帐");
+                menu.Items[0].Text=state.Trip.Away?Lang.T("查看小鸡毛的行程"):Lang.T("显示小鸡毛");
                 menu.Items[1].Enabled=!Travelling;
             };
-            menu.Items.Add("退出", null, delegate { Dispatcher.BeginInvoke(new Action(Close)); });
+            menu.Items.Add(Lang.T("退出"), null, delegate { Dispatcher.BeginInvoke(new Action(Close)); });
             tray.ContextMenuStrip = menu;
-            tray.DoubleClick += delegate { Dispatcher.BeginInvoke(new Action(ShowPet)); };
-            tray.Visible = true;
+            if(previous!=null)previous.Dispose();
         }
 
         private void ShowProfile()
@@ -305,7 +345,7 @@ namespace XiaoJiMaoDesktopPet
             if(profileWindow==null)
             {
                 profileWindow=new Window {
-                    Title="小鸡毛的性格档案",SizeToContent=SizeToContent.WidthAndHeight,
+                    Title=Lang.T("小鸡毛的性格档案"),SizeToContent=SizeToContent.WidthAndHeight,
                     WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.CanMinimize,
                     MaxHeight=Math.Max(300,SystemParameters.WorkArea.Height-40),UseLayoutRounding=true
                 };
@@ -398,16 +438,16 @@ namespace XiaoJiMaoDesktopPet
             if(desktopCall!=null)return;
             try {
                 desktopCall=new DesktopCall(this,ReadyForCall,delegate(Point click){
-                    if(!ReadyForCall()){Say("等我站稳再叫我吧～");return;}
-                    if(!controller.Call(click)){Say("请在我所在的屏幕上叫我～");return;}
+                    if(!ReadyForCall()){Say(Lang.T("等我站稳再叫我吧～"));return;}
+                    if(!controller.Call(click)){Say(Lang.T("请在我所在的屏幕上叫我～"));return;}
                     SyncFrameSource();
-                    Say(controller.Behavior.Animation=="Wave"?"我就在这里呀～":"我来啦 ♡");
+                    Say(controller.Behavior.Animation=="Wave"?Lang.T("我就在这里呀～"):Lang.T("我来啦 ♡"));
                 });
             }
             catch(Exception ex){
                 callUnavailable=true;
                 System.Diagnostics.Trace.WriteLine(ex);
-                Say("呼唤按钮启用失败，右键点我可以重试。",5);
+                Say(Lang.T("呼唤按钮启用失败，右键点我可以重试。"),5);
             }
         }
 
@@ -441,10 +481,10 @@ namespace XiaoJiMaoDesktopPet
         {
             switch (state.Bond)
             {
-                case BondStage.Trusted: return "默契";
-                case BondStage.Close: return "亲近";
-                case BondStage.Familiar: return "熟悉";
-                default: return "怕生";
+                case BondStage.Trusted: return Lang.T("默契");
+                case BondStage.Close: return Lang.T("亲近");
+                case BondStage.Familiar: return Lang.T("熟悉");
+                default: return Lang.T("怕生");
             }
         }
 
@@ -531,7 +571,7 @@ namespace XiaoJiMaoDesktopPet
             else if(controller.Time>45 && !IsNight() && state.Trip.Invite(state,DateTime.UtcNow))
             {
                 controller.Act("Expect",0);
-                Say("想出去寻宝啦！点头顶的「探险」陪我准备吧～");
+                Say(Lang.T("想出去寻宝啦！点头顶的「探险」陪我准备吧～"));
                 state.Save(stateFile);
             }
         }

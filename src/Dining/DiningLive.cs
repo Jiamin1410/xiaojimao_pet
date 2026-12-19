@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -33,7 +33,7 @@ namespace XiaoJiMaoDesktopPet.Combined
             };
             tab=pet.Trip.Away?Tab.Supply:result!=null?Tab.Stove:requested;
             pick=k.Invited!=null&&k.Invited()?pet.Food.RequestedSnack():0;
-            note=result==null?"":"上次出锅的料理还在，请选择保留或丢弃。";
+            note=result==null?"":Lang.T("上次出锅的料理还在，请选择保留或丢弃。");
             Render();
             timer.Tick+=delegate{Tick(watch.Elapsed.TotalSeconds);};
         }
@@ -47,20 +47,20 @@ namespace XiaoJiMaoDesktopPet.Combined
         void UpdateHost()
         {
             renderedActing=Acting;
-            if(view.Away)Write(body,"探险中",L+252,14,96,48,14,Muted,true);
+            if(view.Away)Write(body,Lang.T("探险中"),L+252,14,96,48,14,Muted,true);
         }
         void RenderFooter()
         {
             Pic(body,marks[0],676,640,20);
-            Write(body,"饱腹 "+view.Hunger+" / 100",704,631,135,40,14,Pine,true);
-            if(view.WaitSeconds>0)Write(body,view.WaitSeconds+" 秒",813,631,58,40,13,Muted,true,true);
+            Write(body,Lang.T("饱腹 ")+view.Hunger+" / 100",704,631,135,40,14,Pine,true);
+            if(view.WaitSeconds>0)Write(body,view.WaitSeconds+Lang.T(" 秒"),813,631,58,40,13,Muted,true,true);
         }
         void UpdateClock()
         {
             if(handling||IsMouseCaptureWithin||clock<nextRefresh)return;
             nextRefresh=clock+.22;
             DateTime now=DateTime.Now;
-            if(!Locked&&day!=now.Date){note="今天的补给已送到。";Render();return;}
+            if(!Locked&&day!=now.Date){note=Lang.T("今天的补给已送到。");Render();return;}
             if(pet.DisplayHunger!=view.Hunger||renderedActing!=Acting||view.WaitSeconds!=Pantry.Wait(pet,now))Render();
         }
         partial void AnimateCooking(string action) {if(animate!=null)animate(action);}
@@ -84,7 +84,7 @@ namespace XiaoJiMaoDesktopPet.Combined
             if(id!=pick){variant=0;pick=id;}
             pet.ApplyElapsed();
             if(pet.IsFull){
-                note="肚子已经饱饱啦！";
+                note=Lang.T("肚子已经饱饱啦！");
                 react(new Meal{Food=id,Refused=true,Message=note},"");
                 Render();return true;
             }

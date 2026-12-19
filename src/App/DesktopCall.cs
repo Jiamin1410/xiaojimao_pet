@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -69,10 +69,10 @@ namespace XiaoJiMaoDesktopPet
             icon.Margin=new Thickness(0,0,9,0);
             var content=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};
             content.Children.Add(icon);
-            content.Children.Add(new TextBlock{Text="呼唤小鸡毛",FontFamily=new FontFamily("Microsoft YaHei UI"),
+            content.Children.Add(new TextBlock{Text=Lang.T("呼唤小鸡毛"),FontFamily=new FontFamily("Microsoft YaHei UI"),
                 VerticalAlignment=VerticalAlignment.Center,FontSize=14,FontWeight=FontWeights.SemiBold,
                 Foreground=new SolidColorBrush(Color.FromRgb(62,49,35))});
-            var button=FoodBook.ActionButton("呼唤小鸡毛",content,choose,"#FFF9EA","#D9C09A",true);
+            var button=FoodBook.ActionButton(Lang.T("呼唤小鸡毛"),content,choose,"#FFF9EA","#D9C09A",true);
             button.Focusable=false;
             button.SnapsToDevicePixels=true;
             button.HorizontalContentAlignment=HorizontalAlignment.Center;

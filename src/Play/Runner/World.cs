@@ -22,14 +22,15 @@ namespace XiaoJiMaoDesktopPet.Catch
     internal sealed class World
     {
         internal const int Count=5;
-        internal readonly string Name;
+        internal string Name { get { return Lang.T(_Name); } }
+        readonly string _Name;
         internal readonly int Gleam,Edge,Soil,Accent;
         internal readonly BitmapSource Mark;
         internal readonly Strip Far,Near;
         internal readonly int[] Fleck;
         World(Zone z,string name,int gleam,int edge,int soil,int accent)
         {
-            Name=name;Gleam=gleam;Edge=edge;Soil=soil;Accent=accent;
+            _Name=name;Gleam=gleam;Edge=edge;Soil=soil;Accent=accent;
             Far=new Strip(Vista.Horizon(z));Near=new Strip(Vista.Foothills(z));
             Mark=Vista.Emblem(z);Fleck=Strip.Read(Vista.Mote(z));
         }

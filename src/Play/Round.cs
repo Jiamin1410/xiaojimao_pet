@@ -241,7 +241,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             returnPad=Pad;
             target=X+(X<Center ? 1 : -1)*(PadWidth/2+80);
             target=ClampPad(target);
-            Burst(X,Ground-116,"漏接了",true);
+            Burst(X,Ground-116,Lang.T("漏接了"),true);
         }
 
         void Collect(Pickup p)
@@ -249,11 +249,11 @@ namespace XiaoJiMaoDesktopPet.Catch
             string message;
             switch(p.Kind)
             {
-                case Prize.Rainbow: Double=6; message="双倍得分"; break;
-                case Prize.Feather: Slow=5; message="轻飘飘"; break;
-                case Prize.Trampoline: Wide=7; message="蹦床加宽"; break;
+                case Prize.Rainbow: Double=6; message=Lang.T("双倍得分"); break;
+                case Prize.Feather: Slow=5; message=Lang.T("轻飘飘"); break;
+                case Prize.Trampoline: Wide=7; message=Lang.T("蹦床加宽"); break;
                 case Prize.Heart:
-                    if(Hearts<MaxHearts) { Hearts++; message="爱心 +1"; break; }
+                    if(Hearts<MaxHearts) { Hearts++; message=Lang.T("爱心 +1"); break; }
                     goto default;
                 default: int points=25*Multiplier; Score+=points; message="+"+points; break;
             }

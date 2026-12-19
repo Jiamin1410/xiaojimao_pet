@@ -240,13 +240,13 @@ namespace XiaoJiMaoDesktopPet.Catch
             else
             {
                 Capsule(-132,-91,264,139,0xFFFDF7,18,true);
-                Label((game.NewBest ? "新纪录  " : "最高分  ")+game.Best,0,-72,14,0xAD5433);
+                Label((game.NewBest ? Lang.T("新纪录  ") : Lang.T("最高分  "))+game.Best,0,-72,14,0xAD5433);
                 Label(SummaryNote,0,-46,12,0x77543B);
             }
-            Label(game.Score+" 分    接住 "+game.Catches+" 次    "+game.Longest+" 连击",0,-19,15,0x442F23);
+            Label(game.Score+Lang.T(" 分    接住 ")+game.Catches+Lang.T(" 次    ")+game.Longest+Lang.T(" 连击"),0,-19,15,0x442F23);
             Capsule(-109,4,105,35,hover==Button.Play ? 0xFFBEAB : 0xFFE2DC,14,false);
             Capsule(4,4,105,35,hover==Button.Home ? 0xFFE19F : 0xF7EFD9,14,false);
-            Label("再玩一次",-56,21,14,0x442F23); Label("结束",56,21,14,0x442F23);
+            Label(Lang.T("再玩一次"),-56,21,14,0x442F23); Label(Lang.T("结束"),56,21,14,0x442F23);
             dc.Pop(); dc.Pop();
         }
         void Lobby()
@@ -262,7 +262,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             if(clock<statsUntil)
             {
                 Capsule(BarX-83,BarY-40,166,33,0xFFFDF7,14,true);
-                Label("蹦床最高分   "+game.Best,BarX,BarY-24,14,0x442F23);
+                Label(Lang.T("蹦床最高分   ")+game.Best,BarX,BarY-24,14,0x442F23);
             }
         }
         void EffectMeter(int icon,double left,double total,ref double x)
@@ -305,7 +305,7 @@ namespace XiaoJiMaoDesktopPet.Catch
             dc.Pop();
             Tool(PauseBox,game.Screen==Phase.Paused ? Button.Resume : Button.Pause);
             Tool(ExitBox,Button.Home);
-            if(game.Chain>=2) Big(game.Chain+" 连击",Mid+170,84,23,Gold);
+            if(game.Chain>=2) Big(game.Chain+Lang.T(" 连击"),Mid+170,84,23,Gold);
         }
 
         void SlideHud(double t)

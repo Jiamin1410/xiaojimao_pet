@@ -65,6 +65,7 @@ namespace XiaoJiMaoDesktopPet
                 TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center,
                 TextAlignment=center?TextAlignment.Center:TextAlignment.Left
             };
+            Lang.Fit(label,w,h);
             Put(c,new Border { Child=label },x,y,w,h);
             return label;
         }
@@ -114,7 +115,8 @@ namespace XiaoJiMaoDesktopPet
         {
             int w=primary?304:164;
             var c=Raised(text,primary?206:30,586,w,50,primary?Green:Gold,click);
-            Words(c,text,dice?24:0,0,primary?w-24:dice?w-24:w,46,20,primary?White:Ink,true);
+            int inset=dice?(Lang.English?54:24):0;
+            Words(c,text,inset,0,primary?w-24:w-inset,46,20,primary?White:Ink,true);
             if(primary)
             {
                 Block(c,224,22,19,4,White);
@@ -164,7 +166,7 @@ namespace XiaoJiMaoDesktopPet
             drag.MouseLeftButtonDown+=delegate {DragMove();};
 
             bool main=page==Page.Cards;
-            string label=main?"印章册":page==Page.Place?"返回印章册":page==Page.Letter?"返回花岬":"返回手帐";
+            string label=main?Lang.T("印章册"):page==Page.Place?Lang.T("返回印章册"):page==Page.Letter?Lang.T("返回花岬"):Lang.T("返回手帐");
             var album=Raised(label,333,20,136,38,White,() => {
                 if(main) ShowPage(Page.Album);
                 else GoBack();
@@ -174,7 +176,7 @@ namespace XiaoJiMaoDesktopPet
             Block(album,22,13,4,4,White);
             Words(album,label,36,0,main?55:94,34,16);
             if(main) Words(album,StampTotal,89,0,38,34,16,Pine,true);
-            var close=Raised("关闭手帐",478,20,35,38,Gold,Close);
+            var close=Raised(Lang.T("关闭手帐"),478,20,35,38,Gold,Close);
             for(int j=0;j<5;j++){
                 Block(close,10+j*3,10+j*3,4,4,Dark);Block(close,22-j*3,10+j*3,4,4,Dark);
             }
@@ -200,8 +202,8 @@ namespace XiaoJiMaoDesktopPet
             Block(portrait,10,8,2,10,Wood);Block(portrait,6,12,10,2,Wood);
             Block(portrait,73,62,2,10,White);Block(portrait,69,66,10,2,White);
             Block(c,120,485,2,84,Tan);
-            Words(c,"小鸡毛",136,492,61,29,18,Pine);
-            Photo(c,Kitchen.Sprites.Heart,192,493,25,25);
+            Words(c,Lang.T("小鸡毛"),136,492,Lang.English?97:61,29,18,Pine);
+            Photo(c,Kitchen.Sprites.Heart,Lang.English?236:192,493,25,25);
         }
     }
 }

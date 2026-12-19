@@ -33,7 +33,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         internal void Register(string name,BitmapSource icon,Action prepare)
         {
             if(string.IsNullOrWhiteSpace(name) || icon==null || prepare==null)
-                throw new ArgumentException("游戏需要名称、图标和准备动作");
+                throw new ArgumentException(Lang.T("游戏需要名称、图标和准备动作"));
             entries.Add(new Entry(name,icon,prepare));
         }
         internal void Show() { if(Count>0) Open=true; }

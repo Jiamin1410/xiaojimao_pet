@@ -28,7 +28,10 @@ namespace XiaoJiMaoDesktopPet
         };
 
         internal readonly int Id, Hours, Specialty, Snack;
-        internal readonly string Name, TrailNote, Greeting;
+        internal string Name { get { return Lang.T(_Name); } }
+        internal string TrailNote { get { return Lang.T(_TrailNote); } }
+        internal string Greeting { get { return Lang.T(_Greeting); } }
+        readonly string _Name, _TrailNote, _Greeting;
         internal readonly int[] Souvenirs;
         internal bool IsCape { get { return Id==107; } }
         internal bool HasCard { get { return Snack>=0; } }
@@ -37,13 +40,13 @@ namespace XiaoJiMaoDesktopPet
             string note="",string greeting="")
         {
             Id=id;
-            Name=name;
+            _Name=name;
             Hours=hours;
             Specialty=specialty;
             Snack=snack;
             Souvenirs=souvenirs;
-            TrailNote=note;
-            Greeting=greeting;
+            _TrailNote=note;
+            _Greeting=greeting;
         }
 
         internal static Destination Find(long id)
