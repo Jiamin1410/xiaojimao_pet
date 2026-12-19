@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/YH10086/xiaojimao_pet/archive/refs/heads/main.zip"><strong>Download for Windows (ZIP)</strong></a> ·
   <a href="#getting-started">Getting started</a> ·
+  <a href="#holidays-and-birthdays">Holidays and birthdays</a> ·
   <a href="#desktop-games">Desktop games</a> ·
   <a href="docs/guide.md">Game guide (Chinese)</a> ·
   <a href="#building-from-source">Build from source</a>
@@ -33,6 +34,25 @@ If any material infringes your rights, please identify it when contacting the ma
 ![Five expressions showing XiaoJiMao waving, enjoying a pat, pouting, yawning, and peeking with one eye](docs/images/expressions.png)
 
 Clicking too quickly makes him pout. A gentle pat will cheer him up. At **80% affection**, right-click an empty spot on the desktop and select **Call XiaoJiMao (呼唤小鸡毛)** beside the menu. He will run toward the spot you clicked.
+
+## Holidays and birthdays
+
+Four days a year, XiaoJiMao looks up and catches a hat as it floats down. Give him a gentle pat to see one of three replies for the occasion. Keep him company past midnight and watch him shake his hat off in a shower of pixel stars.
+
+<p align="center">
+  <img src="docs/images/hat-motion.gif" width="720" alt="XiaoJiMao catches four different hats, dips down, jumps up, then shakes each hat off in a burst of stars">
+  <br>
+  <sub>The four backgrounds are just for this preview. XiaoJiMao changes hats right on your desktop.</sub>
+</p>
+
+| Occasion | Date each year | Hat |
+| --- | --- | --- |
+| Chinese New Year | First day of the first month of the Chinese lunar calendar | Lion dance hat |
+| Xiaobai’s birthday | September 27 | Fluffy Xiaobai hat |
+| XiaoJiMao’s birthday | December 15 | Star-topped party hat |
+| Christmas | December 25 | Santa hat |
+
+XiaoJiMao follows your computer’s local date and calculates Chinese New Year offline. If he’s asleep, traveling, or playing a game, he’ll change hats once he’s back and free. He greets you once that day and remembers it even if you restart the app. With **Quiet Company (安静陪伴)** on, he still wears his hat and waits for a pat before responding.
 
 ## Desktop games
 
@@ -102,14 +122,14 @@ The project uses C#, WPF, and .NET Framework and targets x86. The ZIP includes a
 .\test.ps1
 ```
 
-The build script synchronizes spritesheets and writes the executable to the project root. The tests cover animation, mouse interactions, both games, recipes, and saves. C# files under `src/` are included in the build. Test files go under `tests/`.
+The build script synchronizes spritesheets and writes the executable to the project root. The tests cover holiday dates and hat animations, mouse interactions, both games, recipes, and saves. C# files under `src/` are included in the build. Test files go under `tests/`.
 
 ### Project layout
 
 | Directory | Contents |
 | --- | --- |
 | [src/App](src/App/) · [src/Pet](src/Pet/) | [Entry point](src/App/Pet.cs), desktop window, mouse interactions, behavior, and personality |
-| [src/Animation](src/Animation/) | Spritesheet loading, animation, and rendering |
+| [src/Animation](src/Animation/) | Spritesheet loading, rendering, and [hat animations](src/Animation/HatMotion.cs) |
 | [src/Play](src/Play/) | Game picker, Catch XiaoJiMao, and [Desktop Runner](src/Play/Runner/) |
 | [src/Food](src/Food/) · [src/Dining](src/Dining/) · [src/Kitchen](src/Kitchen/) | Food inventory, feeding, food basket, kitchen, and recipes |
 | [src/Travel](src/Travel/) | Expeditions, travel journal, and souvenir collection |

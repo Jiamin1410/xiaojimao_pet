@@ -105,6 +105,9 @@ namespace XiaoJiMaoDesktopPet
             dog.ContextMenu = ContextMenu;
             Vector spriteOffset = new Vector(Canvas.GetLeft(dog) + Canvas.GetLeft(sprite), Canvas.GetTop(dog));
             controller = new PetController(this, root, sprite, spriteOffset, state, TaskbarGap);
+            UpdateFestival(DateTime.Today);
+            // Restore an existing outfit without replaying the welcome on restart.
+            if(!state.Personality.GreetingDue)sprite.Dress(state.Personality.Today);
             Top = double.IsNaN(state.Top) ? SystemParameters.WorkArea.Bottom - Height : state.Top;
             controller.Mouse.DragEnded += SyncFrameSource;
             controller.PlayAccepted+=Play;
@@ -145,6 +148,7 @@ namespace XiaoJiMaoDesktopPet
             frameTimer.Tick += delegate { Animate(null); };
             stateTimer.Interval = TimeSpan.FromMinutes(1);
             stateTimer.Tick += delegate {
+                UpdateFestival(DateTime.Today);
                 if(state.Personality.Visit(DateTime.Now) && IsVisible && !Travelling && !Playing && !state.Trip.HasGift &&
                     !state.Personality.Quiet && !messageTimer.IsEnabled && controller.Behavior.State==PetMode.Idle)
                     Say("我们已经相伴 "+state.Personality.Days+" 天啦 ♡");
@@ -167,6 +171,7 @@ namespace XiaoJiMaoDesktopPet
                     controller.Act("Jump",0);
                     Say("我们已经相伴 "+p.Days+" 天啦 ♡");
                 }
+                else if(p.GreetingDue) return; // Wait until the pet is visible and free to greet.
                 else if(state.Absence.TotalHours>=24)
                 {
                     controller.Act("Jump",0);
@@ -496,32 +501,62 @@ namespace XiaoJiMaoDesktopPet
             if(!controller.IsFalling&&!controller.Behavior.IsCalling)SyncFrameSource();
         }
 
-        private void Animate(double? frameSeconds)
+        private void UpdateFestival(DateTime local)
         {
-            if(Playing)return;
-            if(crossing) {AnimateTrip();return;}
-            if(state.Trip.Away) return;
-            if(reward.Active) TickGift();
-            bool browsing=kitchenWindow!=null && kitchenWindow.WindowState!=WindowState.Minimized;
-            controller.UiEngaged=browsing || statusOpen || ContextMenu.IsOpen || actionBar.IsMouseOver || reward.IsMouseOver || Serving;
-            controller.SpeechBusy=messageTimer.IsEnabled || book!=null || profileWindow!=null || reward.Active || browsing;
-            controller.Tick(frameSeconds);
-            TickMeal();
-            CheckHomecoming();
-            if(controller.Behavior.TryHungerNotice(messageTimer.IsEnabled || browsing)) Say(HungerNotice);
-            if(!controller.UiEngaged && !messageTimer.IsEnabled && !controller.SpeechBusy && controller.Behavior.Request==Invitation.None &&
-               controller.Behavior.State==PetMode.Idle && controller.Time>45 &&
-               controller.Mouse.Current==Gesture.None && !IsNight() &&
-               state.Trip.Invite(state,DateTime.UtcNow))
+            if(!state.Personality.UpdateFestival(local)) return;
+            if(IsLoaded && !Playing) RefreshStatus();
+        }
+
+        private void CheckIdleEvents()
+        {
+            if(Playing || Travelling || state.Trip.HasGift || sprite.ChangingHat || effectBubble.IsVisible ||
+                controller.UiEngaged || messageTimer.IsEnabled || controller.SpeechBusy ||
+                controller.Behavior.Request!=Invitation.None || controller.Behavior.State!=PetMode.Idle ||
+                controller.Mouse.Current!=Gesture.None)return;
+
+            // The date may change during a nap or trip. Wait for the pet to be free,
+            // then finish the change before consuming the day's one greeting.
+            var festival=state.Personality.Today;
+            if(sprite.Worn!=festival)
+            {
+                sprite.ChangeHat(festival);
+                PositionChrome();
+            }
+            else if(state.Personality.TryGreet())
+            {
+                controller.Act(festival.Action,0);
+                Say(festival.Greeting,6);
+                state.Save(stateFile);
+            }
+            else if(controller.Time>45 && !IsNight() && state.Trip.Invite(state,DateTime.UtcNow))
             {
                 controller.Act("Expect",0);
                 Say("想出去寻宝啦！点头顶的「探险」陪我准备吧～");
                 state.Save(stateFile);
             }
+        }
+
+        private void Animate(double? frameSeconds)
+        {
+            if(Playing)return;
+            UpdateFestival(DateTime.Today);
+            if(crossing) {AnimateTrip();return;}
+            if(state.Trip.Away) return;
+            if(reward.Active) TickGift();
+            bool browsing=kitchenWindow!=null && kitchenWindow.WindowState!=WindowState.Minimized;
+            bool changing=sprite.ChangingHat;
+            controller.UiEngaged=changing || browsing || statusOpen || ContextMenu.IsOpen || actionBar.IsMouseOver || reward.IsMouseOver || Serving;
+            controller.SpeechBusy=messageTimer.IsEnabled || book!=null || profileWindow!=null || reward.Active || browsing;
+            controller.Tick(frameSeconds);
+            if(changing && !sprite.ChangingHat)PositionChrome();
+            TickMeal();
+            CheckHomecoming();
+            if(controller.Behavior.TryHungerNotice(messageTimer.IsEnabled || browsing || changing)) Say(HungerNotice);
+            if(IsVisible)CheckIdleEvents();
             if(!renderingMotion)RefreshTimerInterval();
             if(controller.CursorNearPet || statusOpen || ContextMenu.IsOpen || actionBar.IsMouseOver || Serving)hoverUntil=controller.Time+1.2;
             if(effectBubble.IsVisible&&DateTime.Now>=effectUntil)ClearEffect();
-            SetActionBarVisible(!Serving&&!effectBubble.IsVisible&&controller.Time<hoverUntil);
+            SetActionBarVisible(!sprite.ChangingHat&&!Serving&&!effectBubble.IsVisible&&controller.Time<hoverUntil);
             if(statusOpen&&lastHint!=StatusHint())RefreshStatus();
             FollowChrome();
         }

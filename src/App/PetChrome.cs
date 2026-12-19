@@ -67,7 +67,7 @@ namespace XiaoJiMaoDesktopPet
             RefreshProfile();
             SyncDesktopCall();
             bool night=IsNight();
-            modeText.Text=statusOpen?"":night?"☾ 夜晚":"☀ 白天";
+            modeText.Text=statusOpen?"":state.Personality.Today!=null?state.Personality.Today.Name:night?"☾ 夜晚":"☀ 白天";
             lastHint=StatusHint();
             actionBar.Child=DiningPanel.Shortcuts(state,statusOpen,!state.Food.Claimed(DateTime.Now),Feed,Play,OpenBook,ToggleStatus);
             statusCard.Child=statusOpen?DiningPanel.StatusCard(state,lastHint,night,BondLabel()):null;
@@ -101,7 +101,7 @@ namespace XiaoJiMaoDesktopPet
                 double x=Math.Max(4-pos.OffsetX,Math.Min(center-width/2,room-width-4-pos.OffsetX));
                 Canvas.SetLeft(item,x);Canvas.SetTop(item,y);
             };
-            double top=reward.Active?Canvas.GetTop(reward):pet.Top;
+            double top=reward.Active?Canvas.GetTop(reward):pet.Top-sprite.DecorationRise;
             var available=new Size(ChromeMaxWidth,double.PositiveInfinity);
             actionBar.Measure(available);
             double actionTop=top-ChromeGap-actionBar.DesiredSize.Height;

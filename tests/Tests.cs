@@ -194,6 +194,7 @@ namespace XiaoJiMaoDesktopPet
                 Check(!loaded.Trip.Away && loaded.Trip.Last==Expedition.None && loaded.Trip.Counts.Sum()==0,"legacy save starts at home");
                 CheckExpedition(temporary);
                 JournalTests.Run(temporary);
+                PetWindow.CheckFestivals(temporary);
                 CheckPersonalitySave(temporary);
                 FoodTests.Run(temporary);
                 KitchenTests.Run(temporary);
@@ -578,9 +579,38 @@ namespace XiaoJiMaoDesktopPet
             Check(reflects&&!left.SequenceEqual(right),"right walk renders as a horizontal reflection of the left walk");
             Check(renderer.OpaqueAt(new Point(96,167.5))&&!renderer.OpaqueAt(new Point(96,168.2)),
                 "mirroring preserves the ground anchor");
+            // The cone sits on the crown. Fitted hats cover the upper forehead.
+            int crown=(int)Math.Ceiling(renderer.StandingBounds.Top);
+            int belowHat=(crown+30)*width*4;
+            foreach(var day in new[]{Festival.Spring,Festival.XiaoBai,Festival.Birthday,Festival.Christmas})
+            {
+                renderer.Dress(day);
+                foreach(bool mirror in new[]{false,true})
+                {
+                    renderer.SetFrame(animation.Frame,null,mirror);
+                    var dressed=RenderSprite(renderer);
+                    var plain=mirror?right:left;
+                    Check(!plain.Take(belowHat).SequenceEqual(dressed.Take(belowHat)) &&
+                        plain.Skip(belowHat).SequenceEqual(dressed.Skip(belowHat)),
+                        "only the hat changes during a walk "+day.Name);
+                    int forehead=((crown+10)*width+width/2)*4;
+                    if(day==Festival.Birthday)
+                        Check(plain.Skip((crown+5)*width*4).SequenceEqual(dressed.Skip((crown+5)*width*4)),
+                            "party hat leaves the forehead clear");
+                    else Check(plain[forehead]!=dressed[forehead],"brim sits on the forehead "+day.Name);
+                    for(int y=crown+25;y<crown+30;y++)
+                    {
+                        int start=(y*width+width/2-23)*4;
+                        for(int j=start;j<start+46*4;j++)
+                            if(plain[j]!=dressed[j])throw new Exception("brim covers the eyes "+day.Name);
+                    }
+                }
+            }
+            renderer.Dress(null);
+            Check(RenderSprite(renderer).SequenceEqual(right),"taking off the hat restores the original frame");
         }
 
-        private static byte[] RenderSprite(SpriteRenderer renderer)
+        internal static byte[] RenderSprite(SpriteRenderer renderer)
         {
             renderer.UpdateLayout();
             var bitmap=new RenderTargetBitmap((int)renderer.Width,(int)renderer.Height,96,96,PixelFormats.Pbgra32);

@@ -168,7 +168,7 @@ namespace XiaoJiMaoDesktopPet
         {
             Rect pet=controller.StandingBounds;
             Canvas.SetLeft(reward,Math.Round(pet.Left+(pet.Width-reward.Width)/2));
-            Canvas.SetTop(reward,Math.Round(pet.Top-36-reward.Height/2));
+            Canvas.SetTop(reward,Math.Round(pet.Top-sprite.DecorationRise-36-reward.Height/2));
             reward.Present(state.Trip.Last,controller.Time);
             modeText.Visibility=Visibility.Collapsed;
             tray.Text="小鸡毛带回了礼物，点击头顶的宝物领取";

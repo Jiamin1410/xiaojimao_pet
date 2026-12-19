@@ -20,6 +20,9 @@ namespace XiaoJiMaoDesktopPet
         private readonly int[] scores=new int[6], hours=new int[24];
         private readonly long[] learned=new long[6];
         private DateTime lastDay;
+        private DateTime festivalDate, lastGreeting;
+        internal Festival Today { get; private set; }
+        internal bool GreetingDue { get { return Today!=null && !Quiet && festivalDate!=lastGreeting; } }
         private DateTime annoyedUntil;
         private int patience;
         internal DateTime NextRequestUtc;
@@ -37,6 +40,23 @@ namespace XiaoJiMaoDesktopPet
         {
             return Enumerable.Range(0,6).OrderByDescending(i=>scores[i]).Where(i=>scores[i]>=50)
                 .Take(2).Select(i=>(Trait)i).ToArray();
+        }
+
+        // Unlike the visit counter, the outfit follows the local date in either direction.
+        internal bool UpdateFestival(DateTime local)
+        {
+            if(local.Date==festivalDate)return false;
+            festivalDate=local.Date;
+            var previous=Today;
+            Today=Festival.On(festivalDate);
+            return previous!=Today;
+        }
+
+        internal bool TryGreet()
+        {
+            if(!GreetingDue)return false;
+            lastGreeting=festivalDate;
+            return true;
         }
 
         internal bool Visit(DateTime local)
@@ -107,6 +127,7 @@ namespace XiaoJiMaoDesktopPet
             lines.Add("Quiet="+(Quiet?1:0));
             lines.Add("CompanionDays="+Days);
             lines.Add("VisitDay="+lastDay.Ticks);
+            lines.Add("FestivalGreeting="+lastGreeting.Ticks);
             lines.Add("PetCount="+Pets);
             lines.Add("TripCount="+Trips);
             lines.Add("AnnoyedUntil="+annoyedUntil.Ticks);
@@ -138,6 +159,7 @@ namespace XiaoJiMaoDesktopPet
                 case "Quiet": Quiet=v==1;break;
                 case "CompanionDays": if(v<=1000000) Days=(int)v;break;
                 case "VisitDay": if(v<=DateTime.Today.Ticks) lastDay=new DateTime(v);break;
+                case "FestivalGreeting": if(v<=DateTime.MaxValue.Ticks) lastGreeting=new DateTime(v).Date;break;
                 case "PetCount": if(v<=int.MaxValue) Pets=(int)v;break;
                 case "TripCount": if(v<=int.MaxValue) Trips=(int)v;break;
                 case "Patience": if(v<=2) patience=(int)v;break;

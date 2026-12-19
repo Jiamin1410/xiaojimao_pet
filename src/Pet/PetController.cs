@@ -44,7 +44,7 @@ namespace XiaoJiMaoDesktopPet
         private double MinX {get{return workArea.Left-StandingBounds.Left+6;}}
         private double MaxX {get{return Math.Max(MinX,workArea.Right-StandingBounds.Right-6);}}
         private double Floor { get { return workArea.Bottom - contentHeight; } }
-        public bool NeedsFastTick {get{return Mouse.Current!=Gesture.None||Behavior.Locomotion||
+        public bool NeedsFastTick {get{return renderer.ChangingHat||Mouse.Current!=Gesture.None||Behavior.Locomotion||
             Animation.BlinkDue||(!Animation.Looping&&!Animation.Finished);}}
         public PetController(Window window, Canvas content, SpriteRenderer renderer, Vector spriteOffset,
             PetAttributes attributes, double taskbarGap)
@@ -97,6 +97,8 @@ namespace XiaoJiMaoDesktopPet
         }
         private string PettingMessage()
         {
+            var festival=attributes.Personality.Today;
+            if(festival!=null) return festival.Reply(attributes.Personality.Pets);
             if(attributes.Personality.Pets%12==0 && attributes.Trip.Last>=0 &&
                 attributes.Trip.Counts[attributes.Trip.Last]>0 && !attributes.Trip.HasGift)
                 return "还记得我带回来的「"+Expedition.Names[attributes.Trip.Last]+"」吗？";
@@ -120,7 +122,7 @@ namespace XiaoJiMaoDesktopPet
         private void ClampPosition()
         {
             logicalLeft = Math.Max(MinX, Math.Min(MaxX, logicalLeft));
-            double ceiling = Math.Min(workArea.Top - StandingBounds.Top, Floor);
+            double ceiling = Math.Min(workArea.Top - StandingBounds.Top + renderer.DecorationRise, Floor);
             logicalTop = Math.Max(ceiling, Math.Min(Floor, logicalTop));
         }
         private void PresentPosition()
@@ -252,6 +254,12 @@ namespace XiaoJiMaoDesktopPet
         public void Tick(double? frameSeconds=null)
         {
             double now=Time,dt=Math.Max(0,Math.Min(0.1,frameSeconds??(now-previous)));previous=now;
+            if(renderer.ChangingHat)
+            {
+                // A pat, drag or call takes priority over the cosmetic animation.
+                if(Mouse.Current!=Gesture.None || Behavior.State!=PetMode.Idle)renderer.Dress(attributes.Personality.Today);
+                else renderer.AdvanceHat(dt);
+            }
             System.Drawing.Point cursor=Forms.Cursor.Position;
             Point inWindow=window.PointFromScreen(new Point(cursor.X,cursor.Y));
             Point cursorLocal = new Point(inWindow.X - position.X, inWindow.Y - position.Y);
