@@ -1,3 +1,7 @@
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
+
 <h1 align="center">
   <img src="docs/images/banner.png" alt="小鸡毛 · 住在桌面上的像素小狗" width="100%">
 </h1>
