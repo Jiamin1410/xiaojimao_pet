@@ -14,6 +14,12 @@
 
 它会记住你常在什么时候来看它，也会慢慢养成自己的性格。想专心工作时，右键勾选 **安静陪伴**，它就会暂停主动邀请、跟随和饥饿提醒。
 
+## 素材来源与联系
+
+本项目的角色 UI 复用了《线条小狗：动物温泉》中的角色界面素材。相关角色形象及美术素材的权利归原权利方所有。本项目为非营利的个人爱好项目。
+
+如相关内容侵犯了您的权利，请通过 [GitHub Issues](https://github.com/YH10086/xiaojimao_pet/issues/new) 联系维护者并指出涉及的素材。收到联系后，维护者会核实并删除相关内容。
+
 ## 初次见面
 
 1. 下载并解压 [项目压缩包](https://github.com/YH10086/xiaojimao_pet/archive/refs/heads/main.zip)，双击 **`XiaoJiMao.personality.exe`** 启动。请把 `assets` 文件夹和程序放在同一目录。
