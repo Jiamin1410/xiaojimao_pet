@@ -58,7 +58,7 @@ namespace XiaoJiMaoDesktopPet
             playBoard=playSession.Menu;
             var bounds=controller.StandingBounds;
             playBoard.BarOffset=new Vector(root.RenderTransform.Value.OffsetX+bounds.Left+bounds.Width/2-controller.PetX,
-                root.RenderTransform.Value.OffsetY+bounds.Top-ChromeGap-actionBar.DesiredSize.Height-(Height-TaskbarGap-155));
+                root.RenderTransform.Value.OffsetY+bounds.Top-ChromeGap-Catch.Board.BarBottom-3-(Height-TaskbarGap-155));
             playBoard.CanStart=CanStartRound;
             playSession.Changed+=SyncPlay;
             playBoard.ExitRequested+=EndPlay;

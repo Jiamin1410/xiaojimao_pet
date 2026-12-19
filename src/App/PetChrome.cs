@@ -12,18 +12,21 @@ namespace XiaoJiMaoDesktopPet
         private double lastChromeX;
         private void BuildChrome()
         {
+            PetTypography.Apply(speech);
+            PetTypography.Apply(modeText);
+            PetTypography.Apply(effectText);
             speechBubble.Background=Color("#FFF9ED");speechBubble.BorderBrush=Color("#D4AE77");
             speechBubble.BorderThickness=new Thickness(1);speechBubble.CornerRadius=new CornerRadius(9);
             speechBubble.Padding=new Thickness(7,3,7,3);speechBubble.Child=speech;
-            speech.Foreground=Color("#5B402F");speech.FontSize=11;
+            speech.Foreground=Color("#5B402F");speech.FontSize=14;
             speech.TextWrapping=TextWrapping.Wrap;speech.TextAlignment=TextAlignment.Center;
             speechBubble.Visibility=Visibility.Collapsed;
             root.Children.Add(speechBubble);
-            modeText.Foreground=Color("#9A7658");modeText.FontSize=10;
+            modeText.Foreground=Color("#9A7658");modeText.FontSize=12;
             root.Children.Add(modeText);
 
-            effectText.FontSize=13;effectText.Foreground=Color("#442F23");
-            effectText.TextAlignment=TextAlignment.Center;effectText.FontWeight=FontWeights.SemiBold;
+            effectText.FontSize=16;effectText.Foreground=Color("#442F23");
+            effectText.TextAlignment=TextAlignment.Center;effectText.TextWrapping=TextWrapping.Wrap;
             effectBubble.Child=effectText;effectBubble.Background=Color("#FFFDF7");
             effectBubble.Padding=new Thickness(12,8,12,8);effectBubble.CornerRadius=new CornerRadius(15);
             effectBubble.BorderThickness=new Thickness(1);effectBubble.BorderBrush=Color("#E7D3B1");
@@ -35,7 +38,7 @@ namespace XiaoJiMaoDesktopPet
         private void ShowEffect(string text)
         {
             if(string.IsNullOrEmpty(text))return;
-            effectText.Text=text;effectText.FontSize=text.Length>27?11:13;
+            effectText.Text=text;effectText.FontSize=text.Length>27?12:16;
             effectBubble.Visibility=Visibility.Visible;
             effectUntil=DateTime.Now.AddSeconds(1.7);
             SetActionBarVisible(false);

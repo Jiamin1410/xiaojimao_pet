@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -17,16 +16,7 @@ namespace XiaoJiMaoDesktopPet
             Paper="#fff7e4", White="#fffdf2", Gold="#ffda7d", Pine="#235b43",
             Red="#b74232", Muted="#775038", Cream="#ffebbd", Green="#316c50";
         static readonly Dictionary<string,Brush> colors=new Dictionary<string,Brush>();
-        static readonly FontFamily PixelFont=JournalFont();
         static readonly ControlTemplate ButtonFace=CreateFace();
-
-        static FontFamily JournalFont()
-        {
-            string path=System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"assets","expedition","font");
-            return Directory.Exists(path)
-                ? new FontFamily(new Uri(path+System.IO.Path.DirectorySeparatorChar),"./#Fusion Pixel 12px Prop zh-Hans")
-                : new FontFamily("Microsoft YaHei UI");
-        }
 
         static Brush Paint(string hex)
         {
@@ -61,7 +51,7 @@ namespace XiaoJiMaoDesktopPet
             string color=Ink,bool center=false)
         {
             var label=new TextBlock {
-                Text=text,FontFamily=PixelFont,FontSize=size,Foreground=Paint(color),
+                Text=text,FontFamily=PetTypography.Pixel,FontSize=size,Foreground=Paint(color),
                 TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center,
                 TextAlignment=center?TextAlignment.Center:TextAlignment.Left
             };

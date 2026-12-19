@@ -9,7 +9,12 @@ namespace XiaoJiMaoDesktopPet.Combined
     // Shared by the live desktop buttons and the animation into the game picker.
     internal static class ShortcutBar
     {
-        internal const int Tile=69, Gap=4, Inset=7, Step=Tile+Gap, Width=2*Inset+4*Tile+3*Gap;
+        internal const int Tile=92, Gap=6, Inset=7, Step=Tile+Gap, Width=2*Inset+2*Tile+Gap;
+        internal const int RowHeight=36, RowStep=RowHeight+Gap, Height=2*Inset+2*RowHeight+Gap;
+        internal static Rect Bounds(int index)
+        {
+            return new Rect(Inset+index%2*Step,Inset+index/2*RowStep,Tile,RowHeight);
+        }
         static readonly Lang.Catalog NamesText=new Lang.Catalog("喂食","玩耍","探险","状态");
         internal static string[] Names { get { return NamesText.Current; } }
         internal static readonly int[] Icons={0,10,14,11};
@@ -39,7 +44,7 @@ namespace XiaoJiMaoDesktopPet.Combined
         static Canvas Widget(int width,int height)
         {
             var c=new Canvas {Width=width,Height=height,SnapsToDevicePixels=true};
-            System.Windows.Documents.TextElement.SetFontFamily(c,new FontFamily("Microsoft YaHei UI"));
+            PetTypography.Apply(c);
             return c;
         }
 
@@ -100,19 +105,20 @@ namespace XiaoJiMaoDesktopPet.Combined
             Action feed,Action play,Action travel,Action toggle)
         {
             var actions=new[]{feed,play,travel,toggle};
-            var c=Widget(ShortcutBar.Width,51);
-            Box(c,0,3,ShortcutBar.Width,48,"#47735244","Transparent",22);
-            Box(c,0,0,ShortcutBar.Width,48,White,"#D4BC95",22);
+            var c=Widget(ShortcutBar.Width,ShortcutBar.Height+3);
+            Box(c,0,3,ShortcutBar.Width,ShortcutBar.Height,"#47735244","Transparent",16);
+            Box(c,0,0,ShortcutBar.Width,ShortcutBar.Height,White,"#D4BC95",16);
             for(int i=0;i<actions.Length;i++){
                 string title=ShortcutBar.Names[i];
                 bool selected=i==3 && status;
                 var tile=new Canvas();
-                Pic(tile,marks[ShortcutBar.Icons[i]],Lang.English?4:7,8,18);
-                Write(tile,title,Lang.English?24:29,0,Lang.English?41:35,34,Lang.English?12:14,selected?White:Ink,true);
-                if((i==0 && unclaimed) || (i==2 && pet.Trip.HasGift)) Dot(tile,56,0);
-                else if(i==2 && pet.Trip.Boost!=0) Pic(tile,marks[pet.Trip.Boost>0?5:7],56,-1,12);
-                if(i==3 && !status && pet.Kitchen.Warm>0) Pic(tile,marks[1],56,-1,12);
-                var button=ActionTile(c,title,tile,ShortcutBar.Inset+i*ShortcutBar.Step,6,ShortcutBar.Tile,36,
+                Pic(tile,marks[ShortcutBar.Icons[i]],Lang.English?6:12,7,20);
+                Write(tile,title,Lang.English?28:37,0,Lang.English?58:43,34,Lang.English?16:18,selected?White:Ink,false,true);
+                if((i==0 && unclaimed) || (i==2 && pet.Trip.HasGift)) Dot(tile,80,0);
+                else if(i==2 && pet.Trip.Boost!=0) Pic(tile,marks[pet.Trip.Boost>0?5:7],78,-1,12);
+                if(i==3 && !status && pet.Kitchen.Warm>0) Pic(tile,marks[1],78,-1,12);
+                var box=ShortcutBar.Bounds(i);
+                var button=ActionTile(c,title,tile,(int)box.X,(int)box.Y,ShortcutBar.Tile,ShortcutBar.RowHeight,
                     actions[i],selected?Pine:"#"+ShortcutBar.Fills[i].ToString("X6"));
                 if(i==2) button.ToolTip=pet.Trip.HasGift?Lang.T("旅行手帐 · 有礼物待领取"):
                     pet.Trip.Boost==0?Lang.T("打开旅行手帐"):Lang.T("旅行手帐 · ")+pet.Trip.Benefit;

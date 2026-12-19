@@ -65,10 +65,11 @@ namespace XiaoJiMaoDesktopPet.Combined
         static TextBlock Write(Canvas c,string words,int x,int y,int w,int h,double size=14,
             string color=Ink,bool bold=false,bool center=false)
         {
-            var t=new TextBlock { Text=words,Foreground=Paint(color),FontSize=size,
-                FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,
+            var t=new TextBlock { Text=words,Foreground=Paint(color),FontFamily=PetTypography.Pixel,FontSize=size<14?Math.Max(12,size+1):size,
+                FontWeight=bold?FontWeights.Bold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center,
                 HorizontalAlignment=center?HorizontalAlignment.Center:HorizontalAlignment.Left,
                 TextAlignment=center?TextAlignment.Center:TextAlignment.Left };
+            TextOptions.SetTextFormattingMode(t,TextFormattingMode.Display);
             if(Lang.English && h>=40 && words!=null && words.Length>30)t.TextWrapping=TextWrapping.Wrap;
             Lang.Fit(t,w,h);
             Put(c,new Border {Child=t},x,y,w,h);return t;
@@ -100,7 +101,7 @@ namespace XiaoJiMaoDesktopPet.Combined
         void InitializePanel(int inset)
         {
             Width=PanelWidth+inset;Height=H;Background=Paint(Paper);SnapsToDevicePixels=true;ClipToBounds=true;
-            System.Windows.Documents.TextElement.SetFontFamily(this,new FontFamily("Microsoft YaHei UI"));
+            PetTypography.Apply(this);
             var atlas=new BitmapImage();
             using(var stream=typeof(DiningPanel).Assembly.GetManifestResourceStream("Food")){
                 atlas.BeginInit();atlas.CacheOption=BitmapCacheOption.OnLoad;atlas.StreamSource=stream;atlas.EndInit();atlas.Freeze();

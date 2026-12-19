@@ -138,11 +138,13 @@ namespace XiaoJiMaoDesktopPet
             bar.Measure(new Size(bar.Width,bar.Height));
             bar.Arrange(new Rect(0,0,bar.Width,bar.Height));
             bar.UpdateLayout();
-            double right=0;
+            int index=0;
             foreach(string name in new[]{"喂食","玩耍","探险","状态"}){
                 var button=Find(bar,name);
-                Check(button!=null && Canvas.GetLeft(button)>right,"toolbar order "+name);
-                right=Canvas.GetLeft(button)+button.ActualWidth;
+                var expected=ShortcutBar.Bounds(index++);
+                Check(button!=null && Canvas.GetLeft(button)==expected.X && Canvas.GetTop(button)==expected.Y,"grid order "+name);
+                Check(expected.Bottom<bar.Height && bar.Height>2*button.ActualHeight && bar.Width<3*button.ActualWidth,"two rows and columns");
+                double right=Canvas.GetLeft(button)+button.ActualWidth;
                 Check(right<bar.Width && button.IsEnabled && button.IsHitTestVisible,"toolbar fits "+name);
                 button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button));
             }
@@ -167,7 +169,7 @@ namespace XiaoJiMaoDesktopPet
                 var bounds=dog.StandingBounds;
                 int top=(int)Math.Round(674-bounds.Bottom);
                 put(dog,(int)Math.Round(156-bounds.Left-bounds.Width/2),top);
-                int barY=top+(int)Math.Round(bounds.Top)-57;
+                int barY=top+(int)Math.Round(bounds.Top)-ShortcutBar.Height-9;
                 var shortcuts=DiningPanel.Shortcuts(p,true,!p.Food.Claimed(DateTime.Now),null,null,null,null);
                 put(shortcuts,156-(int)shortcuts.Width/2,barY);
                 var hint=p.Kitchen.Pending!=null?"出锅啦，闻起来好香呀～":p.Kitchen.Busy?"咕嘟咕嘟，好期待呀！":"今天想做点什么好吃的？";

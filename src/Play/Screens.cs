@@ -9,6 +9,7 @@ namespace XiaoJiMaoDesktopPet.Catch
     internal sealed partial class Board
     {
         const int DogSize=120;
+        static readonly Typeface shortcutFace=new Typeface(PetTypography.Pixel,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal);
         static readonly BitmapSource[] Icons=Array.ConvertAll(ShortcutBar.Icons,id=>new Sign().Draw(id));
         static readonly Button[] Shortcuts={Button.Feed,Button.Play,Button.Travel,Button.Stats};
 
@@ -20,13 +21,6 @@ namespace XiaoJiMaoDesktopPet.Catch
                 new Rect(x,y,w,h),radius,radius);
         }
 
-        static int Mix(int a,int b,double t)
-        {
-            int result=0;
-            for(int k=0;k<=16;k+=8)
-                result|=(int)Math.Round(((a>>k)&255)*(1-t)+((b>>k)&255)*t)<<k;
-            return result;
-        }
         static readonly Geometry Arrow=Geometry.Parse("M -5,-9 Q -5,-11 -3,-10 L 9,-2 Q 11,0 9,2 L -3,10 Q -5,11 -5,9 Z");
         static readonly Geometry Back=Geometry.Parse("M 5,-8 L -4,0 L 5,8");
         void Chevron(double x,double y,double scale)
@@ -76,72 +70,53 @@ namespace XiaoJiMaoDesktopPet.Catch
             dc.Pop(); dc.Pop(); dc.Pop();
         }
 
-        // Fold the suitcase into the expanding game selector. The final three
-        // controls keep the picker's existing positions and hit targets.
-        // y=48 is the lower edge of the original toolbar, anchored above the pet.
+        // Both layouts share a bottom edge so the selector stays above the dog.
         void Bar(double amount,bool lifting)
         {
-            if(amount<=0) return;
-            double p=lifting ? 1 : Games.Progress;
-            double t=Ease((p-.04)/.82);
-            double press=Math.Sin(Math.PI*Clamp(p/.36));
-            double settle=3.2*Math.Sin(Math.PI*Clamp((p-.49)/.51));
-            double h=48+6*t+settle, y=48-h/2;
-            double half=ShortcutBar.Width*.5*(1-t)+132*t+settle;
-            double middle=ShortcutBar.Tile*(1-t)+164*t+2*settle;
-            double gap=ShortcutBar.Gap*(1-t)+5*t;
-            double old=1-Ease((p-.055)/.46), fresh=Ease((p-.29)/.54);
-            double extra=ShortcutBar.Step*old;
-            double side=half-ShortcutBar.Inset-gap-(middle+extra)/2;
+            if(amount<=0)return;
+            double p=lifting?1:Games.Progress;
+            double t=lifting?1:PickerBlend;
+            double old=1-Ease(p/.47), fresh=Ease((p-.37)/.55);
+            double h=ShortcutBar.Height*(1-t)+54*t;
+            double half=ShortcutBar.Width*.5*(1-t)+132*t;
             dc.PushOpacity(amount);
             dc.PushTransform(new TranslateTransform(BarX,BarY+12*(1-amount)));
-            dc.PushTransform(new ScaleTransform(1-(lifting ? .40 : .16)*(1-amount),.84+.16*amount,0,48));
+            dc.PushTransform(new ScaleTransform(1-(lifting ? .40 : .16)*(1-amount),.84+.16*amount,0,BarBottom));
             dc.PushOpacity(.25);
-            Capsule(-half,51-h,2*half,h,0x735244,22+t*4,false);
+            Capsule(-half,BarBottom+3-h,2*half,h,0x735244,16+10*t,false);
             dc.Pop();
-            Capsule(-half,48-h,2*half,h,0xFFFDF7,22+4*t,true);
-            for(int i=0;i<Shortcuts.Length;i++)
+            Capsule(-half,BarBottom-h,2*half,h,0xFFFDF7,16+10*t,true);
+            if(old>0)
             {
-                if(i==2 && old<=0)continue;
-                double right=half-ShortcutBar.Inset-side/2;
-                double x=i==0 ? -right : i==1 ? -extra/2 : i==2 ? middle/2+gap-ShortcutBar.Gap*old/2 : right;
-                double w=i==1 ? middle : i==2 ? ShortcutBar.Tile*old : side;
-                double cy=y+(i==1 ? 1.8*press : 0);
-                double tileH=h-12-(i==1 ? 3*press : 0);
-                bool active=hover==Shortcuts[i];
-                bool focus=hover==(i==0 ? Button.Back : Button.Choose);
-                int fill=Mix(active ? (i==1 ? 0xFFBDB1 : 0xFFDB95) : ShortcutBar.Fills[i],
-                    i==0 ? 0xF8EED8 : i==1 ? 0xFFDCD2 : 0xFFB24D,t);
-                if(i==1) fill=Mix(fill,0xFFA994,press*.62);
-                if(focus) fill=Mix(fill,i==0 ? 0xFFDB95 : i==1 ? 0xFFCBBE : 0xFF9B35,.9*t);
-                if(i==2) dc.PushOpacity(old);
-                Capsule(x-w/2,cy-tileH/2,w,tileH,fill,14+5*t,false);
-                if(i==2) dc.Pop();
-                if(old>0)
+                dc.PushOpacity(old);
+                dc.PushTransform(new ScaleTransform(1,h/ShortcutBar.Height,0,BarBottom));
+                for(int i=0;i<Shortcuts.Length;i++)
                 {
-                    dc.PushOpacity(old);
-                    dc.PushTransform(new TranslateTransform(x,cy-9*(1-old)));
-                    dc.PushTransform(new ScaleTransform(.84+.16*old,.84+.16*old));
-                    Picture(Icons[i],-17,-9,18,18);
-                    Label(ShortcutBar.Names[i],10,-1,14,0x442F23);
-                    dc.Pop(); dc.Pop(); dc.Pop();
+                    Rect box=ShortcutBar.Bounds(i);
+                    box.Offset(-ShortcutBar.Width*.5,BarBottom-ShortcutBar.Height);
+                    int fill=hover==Shortcuts[i]?0xFFDB95:ShortcutBar.Fills[i];
+                    Capsule(box.X,box.Y,box.Width,box.Height,fill,9,false);
+                    Picture(Icons[i],box.X+(Lang.English?17:23),box.Y+8,20,20);
+                    var label=TextRun(ShortcutBar.Names[i],Lang.English?16:18,0x442F23,false,true);
+                    dc.DrawText(label,new Point(box.X+58-label.Width/2,box.Y+18-label.Height/2));
                 }
-                if(fresh<=0 || i==2) continue;
-                if(i==1) Choice(cy,fresh,lifting);
-                else
-                {
-                    dc.PushOpacity(fresh);
-                    dc.PushTransform(new TranslateTransform(x,cy));
-                    double scale=.72+.28*fresh;
-                    dc.PushTransform(new ScaleTransform(scale,scale));
-                    if(i==0) Chevron(0,0,.9);
-                    else dc.DrawGeometry(ColorOf(0x633421),null,Arrow);
-                    dc.Pop(); dc.Pop(); dc.Pop();
-                }
+                dc.Pop(); dc.Pop();
+            }
+            if(fresh>0)
+            {
+                dc.PushOpacity(fresh);
+                double y=BarBottom-h/2;
+                Capsule(-125,y-21,38,42,hover==Button.Back?0xFFDB95:0xF8EED8,19,false);
+                Capsule(-82,y-21,164,42,hover==Button.Choose?0xFFCBBE:0xFFDCD2,19,false);
+                Capsule(87,y-21,38,42,hover==Button.Choose?0xFF9B35:0xFFB24D,19,false);
+                Chevron(-106,y,.9);
+                Choice(y,fresh,lifting);
+                dc.PushTransform(new TranslateTransform(106,y));
+                dc.DrawGeometry(ColorOf(0x633421),null,Arrow);
+                dc.Pop(); dc.Pop();
             }
             dc.Pop(); dc.Pop(); dc.Pop();
         }
-
         // The trampoline leaves the selector as a small icon, then unfolds at the dog's side.
         void Unpack(double age)
         {
@@ -261,8 +236,8 @@ namespace XiaoJiMaoDesktopPet.Catch
             Bar(bar,false);
             if(clock<statsUntil)
             {
-                Capsule(BarX-83,BarY-40,166,33,0xFFFDF7,14,true);
-                Label(Lang.T("蹦床最高分   ")+game.Best,BarX,BarY-24,14,0x442F23);
+                Capsule(BarX-83,GridTop-40,166,33,0xFFFDF7,14,true);
+                Label(Lang.T("蹦床最高分   ")+game.Best,BarX,GridTop-24,14,0x442F23);
             }
         }
         void EffectMeter(int icon,double left,double total,ref double x)

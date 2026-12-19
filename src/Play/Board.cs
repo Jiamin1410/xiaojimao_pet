@@ -42,9 +42,13 @@ namespace XiaoJiMaoDesktopPet.Catch
         internal string SummaryNote { get; set; }
         internal Vector BarOffset;
         internal double BarX { get {
-            const double margin=ShortcutBar.Width/2.0+4;
+            double half=ShortcutBar.Width*.5;
+            double margin=4+(game.Screen==Phase.Title?half+(132-half)*PickerBlend:132);
             return Math.Max(margin,Math.Min(game.Width-margin,game.StartX+BarOffset.X));
         } }
+        internal const int BarBottom=48;
+        double PickerBlend { get { return Ease((Games.Progress-.04)/.82); } }
+        internal double GridTop { get { return BarY+BarBottom-ShortcutBar.Height; } }
         internal double BarY { get { return game.Ground-155+BarOffset.Y; } }
         double Mid { get { return game.Center; } }
         Rect PauseBox { get { return new Rect(Mid+125,12,45,45); } }
@@ -77,7 +81,7 @@ namespace XiaoJiMaoDesktopPet.Catch
         }
         internal void Track(Point p)
         {
-            near=Math.Abs(p.X-BarX)<156 && p.Y>BarY-18 && p.Y<=game.Height;
+            near=Math.Abs(p.X-BarX)<156 && p.Y>GridTop-18 && p.Y<=game.Height;
             if(near) nearUntil=clock+.65;
             var b=Hit(p);
             if(hover==b) return;
@@ -105,11 +109,11 @@ namespace XiaoJiMaoDesktopPet.Catch
                         if(Math.Abs(p.X-game.StartX)<60 && p.Y>=game.Ground-103) return Button.Back;
                         break;
                     }
-                    if(bar>.45 && p.Y>=BarY+6 && p.Y<=BarY+42)
+                    if(bar>.45)
                     {
-                        double left=BarX-ShortcutBar.Width*.5+ShortcutBar.Inset;
-                        for(int i=0;i<Shortcuts.Length;i++,left+=ShortcutBar.Step)
-                            if(p.X>=left && p.X<=left+ShortcutBar.Tile)return Shortcuts[i];
+                        var local=new Point(p.X-BarX+ShortcutBar.Width*.5,p.Y-GridTop);
+                        for(int i=0;i<Shortcuts.Length;i++)
+                            if(ShortcutBar.Bounds(i).Contains(local))return Shortcuts[i];
                     }
                     if(Math.Abs(p.X-game.StartX)<60 && p.Y>=game.Ground-103) return Button.Pet;
                     break;
@@ -239,15 +243,15 @@ namespace XiaoJiMaoDesktopPet.Catch
         {
             dc.DrawImage(image,new Rect(Math.Round(center-w/2),Math.Round(y),w,h));
         }
-        FormattedText TextRun(string value,int size,int color,bool digits)
+        FormattedText TextRun(string value,int size,int color,bool digits,bool pixel=false)
         {
-            string key=value+"|"+size+"|"+color+"|"+digits;
+            string key=value+"|"+size+"|"+color+"|"+digits+"|"+pixel;
             FormattedText text;
             if(!textCache.TryGetValue(key,out text))
             {
                 if(textCache.Count>=240) textCache.Clear();
                 text=new FormattedText(value,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
-                    digits ? number : chinese,size,ColorOf(color),1.0);
+                    pixel ? shortcutFace : digits ? number : chinese,size,ColorOf(color),1.0);
                 textCache.Add(key,text);
             }
             return text;
