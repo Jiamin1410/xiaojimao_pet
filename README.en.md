@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/YH10086/xiaojimao_pet/archive/refs/heads/main.zip"><strong>Download for Windows (ZIP)</strong></a> ·
+  <a href="https://github.com/YH10086/xiaojimao_pet/releases/latest"><strong>Download for Windows (ZIP)</strong></a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#holidays-and-birthdays">Holidays and birthdays</a> ·
   <a href="#desktop-games">Desktop games</a> ·
@@ -17,7 +17,7 @@
 
 XiaoJiMao is a little pixel dog who lives on your Windows desktop. He strolls along the taskbar, naps when he gets tired, and waves a paw when he wants a pat. Play a trampoline game with him, cook him a meal, or send him on a trip to bring back a gift.
 
-Over time, he remembers when you usually visit and develops his own personality. If you need to focus, turn on **Quiet Company (安静陪伴)** in his right-click menu to pause invitations, following, and hunger reminders.
+Over time, he remembers when you usually visit and develops his own personality. Whenever you watch fullscreen videos, play games, or present slides, he automatically hides so he never gets in the way.
 
 ## Asset credits and contact
 
@@ -29,9 +29,9 @@ If any material infringes your rights, please identify it when contacting the ma
 
 Right-click XiaoJiMao or his system tray icon and select **Switch to English**. The same button appears at the bottom of the status card. Choose **切换到中文** to switch back. Your save remembers the language.
 
-1. Download and extract the ZIP, then double-click **`XiaoJiMao.personality.exe`**. Keep the `assets` folder next to the executable.
-2. Click XiaoJiMao or hold the mouse button and gently move the pointer over his head to pet him. Drag his body to lift him. Let go and he will land at the bottom of the desktop.
-3. Move the pointer near him to show **Feed (喂食)**, **Play (玩耍)**, **Travel (探险)**, and **Status (状态)**. Travel opens the journal. The right-click menu also opens the kitchen and the personality profile.
+1. Download and extract the latest ZIP from [GitHub Releases](https://github.com/YH10086/xiaojimao_pet/releases/latest), then double-click **`XiaoJiMao.exe`**. Keep the `assets` folder next to the executable.
+2. Click XiaoJiMao or hold the mouse button and gently move the pointer over his head to pet him. Drag his body to lift him (including across multiple monitors) and drop him back to the taskbar. With **Auto window perch** on, he will spontaneously leap onto open window tops to stroll and nap, then hop back down later.
+3. Move the pointer near him to show **Feed (喂食)**, **Play (玩耍)**, **Travel (探险)**, and **Status (状态)** (the Kitchen is a tab inside Feed). Right-click XiaoJiMao to open his personality profile or toggle **Roam freely**, **Auto window perch**, **Sound effects**, **Hide in fullscreen**, and **Start with Windows**.
 
 ![Five expressions showing XiaoJiMao waving, enjoying a pat, pouting, yawning, and peeking with one eye](docs/images/expressions.png)
 
@@ -54,7 +54,7 @@ Four days a year, XiaoJiMao looks up and catches a hat as it floats down. Give h
 | XiaoJiMao’s birthday | December 15 | Star-topped party hat |
 | Christmas | December 25 | Santa hat |
 
-XiaoJiMao follows your computer’s local date and calculates Chinese New Year offline. If he’s asleep, traveling, or playing a game, he’ll change hats once he’s back and free. He greets you once that day and remembers it even if you restart the app. With **Quiet Company (安静陪伴)** on, he still wears his hat and waits for a pat before responding.
+XiaoJiMao follows your computer’s local date and calculates Chinese New Year offline. If he’s asleep, traveling, or playing a game, he’ll change hats once he’s back and free. He greets you once that day and remembers it even if you restart the app.
 
 ## Desktop games
 
@@ -111,13 +111,15 @@ Each completed trip brings home a souvenir and local food. Undiscovered souvenir
 
 ## Saves and updates
 
-Your progress is stored in `pet-state.txt` next to the executable. It contains your pet’s personality, food, collection, and both high scores. **Exit XiaoJiMao and back up this file before updating.** Extract the new version, copy your save next to the new executable, and start the pet again. Personal saves are kept locally.
+Fresh installs store progress in `%AppData%\XiaoJiMao\pet-state.txt`, so updating to a new release keeps your pet’s personality, food, collection, and high scores automatically. If a `pet-state.txt` file already exists beside the executable, portable mode stays active and continues using that local file.
+
+Choose **Open save folder** from the right-click or system tray menu to locate or back up your save at any time. Personal saves are kept locally.
 
 If XiaoJiMao disappears, refuses food, or cannot play, see the [troubleshooting guide (Chinese)](docs/guide.md#常见问题).
 
 ## Building from source
 
-The project uses C#, WPF, and .NET Framework and targets x86. The ZIP includes a prebuilt executable. To build from source and run the tests, open Windows PowerShell in the project root.
+The project uses C#, WPF, and .NET Framework and targets x86. Prebuilt Windows ZIPs are published on GitHub Releases. To build from source and run the tests, open Windows PowerShell in the project root.
 
 ```powershell
 .\build.ps1

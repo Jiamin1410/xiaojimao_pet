@@ -171,6 +171,7 @@ namespace XiaoJiMaoDesktopPet
             Canvas.SetTop(reward,Math.Round(pet.Top-sprite.DecorationRise-36-reward.Height/2));
             reward.Present(state.Trip.Last,controller.Time);
             modeText.Visibility=Visibility.Collapsed;
+            PlaySfx(SoundKind.Gift);
             tray.Text=Lang.T("小鸡毛带回了礼物，点击头顶的宝物领取");
             Say(state.Trip.Report+(state.Trip.FoodReport.Length>0?Lang.T("\n点心也放进食物篮啦！"):""),6);
         }
@@ -185,6 +186,7 @@ namespace XiaoJiMaoDesktopPet
                 return;
             }
             reward.Collect(controller.Time);
+            PlaySfx(SoundKind.Gift);
             RefreshStatus();
             tray.Text=Lang.T("小鸡毛桌面宠物");
             if(book!=null) book.Refresh();

@@ -76,6 +76,7 @@ namespace XiaoJiMaoDesktopPet
 
         private void CookReaction(string animation)
         {
+            if(animation=="Jump"||animation=="Happy") PlaySfx(SoundKind.Cook);
             if(!CanServe()||Serving||controller.Behavior.IsCalling||state.Trip.HasGift||controller.Behavior.Request!=Invitation.None||
                 controller.Behavior.IsAsleep||controller.Behavior.State==PetMode.Waking)return;
             controller.Act(animation,0);

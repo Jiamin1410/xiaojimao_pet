@@ -3,13 +3,14 @@ pet-state.txt
 pet-state.txt.tmp
 crash.log
 
-# Keep only the shipping executable
+# Keep built executables out of git history (distributed via GitHub Releases)
 *.exe
-!/XiaoJiMao.personality.exe
 *.pdb
 backups/
 qa-build.ps1
 checkpoints/
+release/
+promo/
 /*Demo/
 
 # Reproducible art exports

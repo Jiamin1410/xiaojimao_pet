@@ -9,7 +9,7 @@ namespace XiaoJiMaoDesktopPet
     internal sealed partial class PetWindow
     {
         private string lastHint;
-        private double lastChromeX;
+        private double lastChromeX, lastChromeY;
         private void BuildChrome()
         {
             PetTypography.Apply(speech);
@@ -80,10 +80,11 @@ namespace XiaoJiMaoDesktopPet
         private const double ChromeMaxWidth=315;
         private void FollowChrome()
         {
-            double x=root.RenderTransform.Value.OffsetX;
-            if(x==lastChromeX)return;
-            // In the middle of the screen the parent transform already moves the whole UI.
-            // Reposition only at the edges, including the first frame back from an edge.
+            var pos=root.RenderTransform.Value;
+            double x=pos.OffsetX, y=pos.OffsetY;
+            if(x==lastChromeX && y==lastChromeY)return;
+            // Reposition at horizontal edges or when vertical position changes (e.g. window perching).
+            if(y!=lastChromeY){PositionChrome();return;}
             double center=controller.StandingBounds.Left+controller.StandingBounds.Width/2;
             double margin=ChromeMaxWidth/2+4;
             double min=margin-center,max=Width-margin-center;
@@ -97,6 +98,7 @@ namespace XiaoJiMaoDesktopPet
             // Clamp to the screen, not to that smaller root, so a full-size card fits above the pet.
             var pos=root.RenderTransform.Value;
             lastChromeX=pos.OffsetX;
+            lastChromeY=pos.OffsetY;
             double room=IsLoaded?Width:Math.Max(304,Width);
             double center=pet.Left+pet.Width/2;
             Action<FrameworkElement,double> place=delegate(FrameworkElement item,double y){

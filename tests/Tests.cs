@@ -196,6 +196,7 @@ namespace XiaoJiMaoDesktopPet
                 JournalTests.Run(temporary);
                 PetWindow.CheckFestivals(temporary);
                 PetWindow.CheckLanguage(temporary);
+                PetWindow.CheckAppFeatures(temporary);
                 CheckPersonalitySave(temporary);
                 FoodTests.Run(temporary);
                 KitchenTests.Run(temporary);

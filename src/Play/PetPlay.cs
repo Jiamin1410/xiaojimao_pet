@@ -128,6 +128,7 @@ namespace XiaoJiMaoDesktopPet
         private void SettlePlay()
         {
             state.ApplyElapsed();
+            PlaySfx(SoundKind.Score);
             if(playSession.Active)state.RunBest=playSession.Race.Best;
             else state.CatchBest=playGame.Best;
             if(state.PlayAffectionGain==0) playBoard.SummaryNote=Lang.T("肚子饿啦，先吃点东西吧～");

@@ -42,3 +42,39 @@ $runtime.Save($manifest)
 $food = Join-Path $projectRoot 'assets/food'
 New-Item -ItemType Directory -Path $food -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot 'art/food/food.png') -Destination $food -Force
+
+# Export runtime postcards at the travel journal's display width (796px) to keep the package lightweight.
+Add-Type -AssemblyName System.Drawing
+$postcardsOut = Join-Path $projectRoot 'assets/expedition/postcards'
+New-Item -ItemType Directory -Path $postcardsOut -Force | Out-Null
+$jpegCodec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' } | Select-Object -First 1
+$encoderParams = New-Object System.Drawing.Imaging.EncoderParameters(1)
+$encoderParams.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]90)
+try {
+    foreach ($index in 1..8) {
+        $cards = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'art/expedition/postcards') -Filter ("{0:D2}-*.png" -f $index))
+        if ($cards.Count -ne 1) { throw "缺少或重复的明信片原稿 #$index" }
+        $srcFile = $cards[0]
+        $dstFile = Join-Path $postcardsOut ("{0:D2}.jpg" -f $index)
+        if ((Test-Path -LiteralPath $dstFile) -and (Get-Item -LiteralPath $dstFile).LastWriteTimeUtc -ge $srcFile.LastWriteTimeUtc) { continue }
+        $srcImg = [System.Drawing.Image]::FromFile($srcFile.FullName)
+        try {
+            $w = 796
+            $h = [int][Math]::Round($srcImg.Height * $w / [double]$srcImg.Width)
+            $bmp = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+            try {
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                try {
+                    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+                    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+                    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+                    $g.DrawImage($srcImg, 0, 0, $w, $h)
+                } finally { $g.Dispose() }
+                $bmp.Save($dstFile, $jpegCodec, $encoderParams)
+            } finally { $bmp.Dispose() }
+        } finally { $srcImg.Dispose() }
+    }
+} finally {
+    $encoderParams.Dispose()
+}

@@ -31,7 +31,14 @@ namespace XiaoJiMaoDesktopPet
             }
             catch (Exception ex)
             {
-                try { File.WriteAllText(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.log"), ex.ToString()); } catch { }
+                try
+                {
+                    string logPath = PetStorage.CrashLogPath(PetStorage.ResolveStatePath());
+                    string logDir = System.IO.Path.GetDirectoryName(logPath);
+                    if (!string.IsNullOrEmpty(logDir)) Directory.CreateDirectory(logDir);
+                    File.WriteAllText(logPath, ex.ToString());
+                }
+                catch { }
                 System.Windows.MessageBox.Show(ex.ToString(), Lang.T("小鸡毛启动失败"));
             }
             }
@@ -61,8 +68,9 @@ namespace XiaoJiMaoDesktopPet
         private readonly DispatcherTimer frameTimer = new DispatcherTimer();
         private readonly DispatcherTimer stateTimer = new DispatcherTimer();
         private readonly DispatcherTimer messageTimer = new DispatcherTimer();
+        private readonly DispatcherTimer fullscreenTimer = new DispatcherTimer();
         private DesktopCall desktopCall;
-        private bool callUnavailable,closing;
+        private bool callUnavailable,closing,userHidden,fullscreenHidden,audioReady;
         private bool renderingMotion;
         private TimeSpan lastMotionRender;
         private Forms.NotifyIcon tray;
@@ -71,9 +79,14 @@ namespace XiaoJiMaoDesktopPet
         private readonly Random personalityRandom=new Random();
         private DateTime effectUntil = DateTime.MinValue;
         private double hoverUntil;
-        public PetWindow() : this(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"pet-state.txt"))
+        public PetWindow() : this(PetStorage.ResolveStatePath())
         {
+            audioReady = true;
+            SyncAudioEngine();
             BuildTray();
+            fullscreenTimer.Interval = TimeSpan.FromMilliseconds(1500);
+            fullscreenTimer.Tick += delegate { CheckFullscreen(); };
+            fullscreenTimer.Start();
         }
 
         private PetWindow(string saveFile)
@@ -111,12 +124,14 @@ namespace XiaoJiMaoDesktopPet
             if(!state.Personality.GreetingDue)sprite.Dress(state.Personality.Today);
             Top = double.IsNaN(state.Top) ? SystemParameters.WorkArea.Bottom - Height : state.Top;
             controller.Mouse.DragEnded += SyncFrameSource;
+            controller.MotionChanged += SyncFrameSource;
             controller.PlayAccepted+=Play;
             PreviewKeyDown+=PlayKeyDown;
             PreviewKeyUp+=PlayKeyUp;
             Deactivated+=PausePlay;
             ContextMenuOpening+=delegate(object sender,ContextMenuEventArgs e) { if(Playing)e.Handled=true; };
             controller.Reaction += delegate(string message) { Say(message); RefreshStatus(); };
+            controller.SoundRequested += PlaySfx;
             sprite.MouseLeftButtonDown += DogDown;
             sprite.MouseMove += DogMove;
             sprite.MouseLeftButtonUp += DogUp;
@@ -139,6 +154,8 @@ namespace XiaoJiMaoDesktopPet
                 if(profileWindow!=null) profileWindow.Close();
                 if(kitchenWindow!=null) kitchenWindow.Close();
                 StopFrameSource();
+                fullscreenTimer.Stop();
+                if (audioReady) PetSound.Shutdown();
                 stateTimer.Stop(); messageTimer.Stop();
                 controller.Mouse.DragEnded -= SyncFrameSource;
                 Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplayChanged;
@@ -211,9 +228,7 @@ namespace XiaoJiMaoDesktopPet
         private ContextMenu MakeMenu()
         {
             ContextMenu menu = new ContextMenu();
-            AddMenu(menu, Lang.T("🍖 喂食"), delegate { Feed(); });
-            AddMenu(menu, Lang.T("🍲 小厨房"), delegate { OpenKitchen(); });
-            AddMenu(menu, Lang.T("♥ 玩耍"), delegate { Play(); });
+            AddMenu(menu, Lang.T("性格档案"), ShowProfile);
             var call=new MenuItem {IsCheckable=true,ToolTip=Lang.T("在桌面空白处右键，点击菜单旁的「呼唤小鸡毛」")};
             menu.Items.Add(call);
             menu.Opened+=delegate {
@@ -230,21 +245,46 @@ namespace XiaoJiMaoDesktopPet
                 if(!state.Save(stateFile))Say(Lang.T("这次设置未能保存。"));
             };
             menu.Items.Add(new Separator());
-            AddMenu(menu, Lang.T("☰ 查看状态"), delegate { ToggleStatus(); });
-            AddMenu(menu, Lang.T("性格档案"), ShowProfile);
-            AddMenu(menu, Lang.T("出去探险 · 旅行手帐"), OpenBook);
-            menu.Items.Add(new Separator());
-            var quiet=new MenuItem {Header=Lang.T("安静陪伴"),IsCheckable=true,IsChecked=state.Personality.Quiet};
-            quiet.Click+=delegate {
-                state.Personality.Quiet=quiet.IsChecked;
-                controller.Behavior.CancelRequest();
-                state.Personality.Schedule(DateTime.UtcNow,personalityRandom);
-                if(quiet.IsChecked) {messageTimer.Stop();speechBubble.Visibility=Visibility.Collapsed;}
-                state.Save(stateFile);
-            };
-            menu.Items.Add(quiet);
             MenuItem roaming = new MenuItem { Header=Lang.T("自主走动"), IsCheckable=true, IsChecked=state.Roaming };
             roaming.Click += delegate {state.Roaming=roaming.IsChecked;state.Save(stateFile);};menu.Items.Add(roaming);
+            MenuItem autoLeap = new MenuItem { Header=Lang.T("自动跳窗"), IsCheckable=true, IsChecked=state.WindowPerching };
+            autoLeap.Click += delegate {
+                state.WindowPerching=autoLeap.IsChecked;
+                if(!state.WindowPerching) controller.DropToTaskbar(true);
+                if(!state.Save(stateFile)) Say(Lang.T("这次设置未能保存。"));
+                else Say(state.WindowPerching?Lang.T("已开启自动跳窗，空闲时会自己跳上窗口玩～"):Lang.T("已关闭自动跳窗。"));
+            };
+            menu.Items.Add(autoLeap);
+            MenuItem sound = new MenuItem { Header=Lang.T("互动音效"), IsCheckable=true, IsChecked=state.SoundEnabled };
+            sound.Click += delegate {
+                state.SoundEnabled=sound.IsChecked;
+                SyncAudioEngine();
+                if(!state.Save(stateFile)) Say(Lang.T("这次设置未能保存。"));
+                else
+                {
+                    if(state.SoundEnabled) PlaySfx(SoundKind.Pat);
+                    Say(state.SoundEnabled?Lang.T("开启轻柔互动音效啦～"):Lang.T("已静音，安静陪着你～"));
+                }
+            };
+            menu.Items.Add(sound);
+            MenuItem autoHide = new MenuItem { Header=Lang.T("全屏时自动隐藏"), IsCheckable=true, IsChecked=state.AutoHideFullscreen };
+            autoHide.Click += delegate {
+                state.AutoHideFullscreen=autoHide.IsChecked;
+                if(!state.AutoHideFullscreen) ApplyFullscreenState(false);
+                if(!state.Save(stateFile)) Say(Lang.T("这次设置未能保存。"));
+                else Say(state.AutoHideFullscreen?Lang.T("全屏时会自动躲起来，不打扰你～"):Lang.T("已关闭全屏自动隐藏。"));
+            };
+            menu.Items.Add(autoHide);
+            MenuItem autoStart = new MenuItem { Header=Lang.T("开机自启"), IsCheckable=true };
+            menu.Opened += delegate {
+                roaming.IsChecked=state.Roaming;
+                autoLeap.IsChecked=state.WindowPerching;
+                sound.IsChecked=state.SoundEnabled;
+                autoHide.IsChecked=state.AutoHideFullscreen;
+                autoStart.IsChecked=AutoStart.IsEnabled();
+            };
+            autoStart.Click += delegate { ToggleAutoStart(autoStart.IsChecked); };
+            menu.Items.Add(autoStart);
             menu.Items.Add(new Separator());
             AddMenu(menu,Lang.SwitchLabel,SwitchLanguage);
             AddMenu(menu,Lang.T("暂时隐藏"),delegate { HidePet(); });
@@ -263,25 +303,58 @@ namespace XiaoJiMaoDesktopPet
         {
             tray = new Forms.NotifyIcon();
             tray.Text = Lang.T("小鸡毛桌面宠物");
-            Drawing.Bitmap bitmap = new Drawing.Bitmap(32, 32);
-            using (Drawing.Graphics g = Drawing.Graphics.FromImage(bitmap))
+            string iconPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "XiaoJiMao.ico");
+            if (File.Exists(iconPath))
             {
-                g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                g.Clear(Drawing.Color.Transparent);
-                using (Drawing.Brush fur = new Drawing.SolidBrush(Drawing.Color.FromArgb(232, 182, 113)))
-                using (Drawing.Pen line = new Drawing.Pen(Drawing.Color.FromArgb(76, 56, 44), 2.2f))
-                {
-                    g.FillEllipse(fur, 2, 2, 28, 27); g.DrawEllipse(line, 2, 2, 28, 27);
-                    g.FillEllipse(Drawing.Brushes.Black, 10, 14, 2, 2); g.FillEllipse(Drawing.Brushes.Black, 20, 14, 2, 2);
-                    g.FillEllipse(Drawing.Brushes.Black, 15, 19, 3, 2);
-                }
+                try { tray.Icon = new Drawing.Icon(iconPath, 32, 32); }
+                catch { tray.Icon = null; }
             }
-            IntPtr handle=bitmap.GetHicon();
-            using(Drawing.Icon borrowed=Drawing.Icon.FromHandle(handle))tray.Icon=(Drawing.Icon)borrowed.Clone();
-            DestroyIcon(handle);bitmap.Dispose();
+            if (tray.Icon == null)
+            {
+                Drawing.Bitmap bitmap = new Drawing.Bitmap(32, 32);
+                using (Drawing.Graphics g = Drawing.Graphics.FromImage(bitmap))
+                {
+                    g.SmoothingMode = Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    g.Clear(Drawing.Color.Transparent);
+                    using (Drawing.Brush fur = new Drawing.SolidBrush(Drawing.Color.FromArgb(232, 182, 113)))
+                    using (Drawing.Pen line = new Drawing.Pen(Drawing.Color.FromArgb(76, 56, 44), 2.2f))
+                    {
+                        g.FillEllipse(fur, 2, 2, 28, 27); g.DrawEllipse(line, 2, 2, 28, 27);
+                        g.FillEllipse(Drawing.Brushes.Black, 10, 14, 2, 2); g.FillEllipse(Drawing.Brushes.Black, 20, 14, 2, 2);
+                        g.FillEllipse(Drawing.Brushes.Black, 15, 19, 3, 2);
+                    }
+                }
+                IntPtr handle=bitmap.GetHicon();
+                using(Drawing.Icon borrowed=Drawing.Icon.FromHandle(handle))tray.Icon=(Drawing.Icon)borrowed.Clone();
+                DestroyIcon(handle);bitmap.Dispose();
+            }
             BuildTrayMenu();
             tray.DoubleClick += delegate { Dispatcher.BeginInvoke(new Action(ShowPet)); };
             tray.Visible = true;
+        }
+
+        private void SyncAudioEngine()
+        {
+            if (audioReady) PetSound.SetActive(state.SoundEnabled && !state.Personality.Quiet);
+        }
+
+        private void PlaySfx(SoundKind kind)
+        {
+            if (audioReady) PetSound.Play(kind, state.SoundEnabled, state.Personality.Quiet);
+        }
+
+        private void ToggleAutoStart(bool enable)
+        {
+            if (AutoStart.SetEnabled(enable))
+                Say(enable ? Lang.T("已开启开机自启，下次开机见～") : Lang.T("已关闭开机自启。"));
+            else
+                Say(Lang.T("开机自启设置失败。"));
+        }
+
+        private void OpenSaveFolder()
+        {
+            if (!PetStorage.OpenFolder(stateFile))
+                Say(Lang.T("无法打开存档文件夹。"));
         }
 
         private void SwitchLanguage()
@@ -317,23 +390,66 @@ namespace XiaoJiMaoDesktopPet
         {
             var previous=tray.ContextMenuStrip;
             Forms.ContextMenuStrip menu = new Forms.ContextMenuStrip();
-            menu.Items.Add(Lang.T("显示小鸡毛"), null, delegate { Dispatcher.BeginInvoke(new Action(ShowPet)); });
-            menu.Items.Add(Lang.T("暂时隐藏"), null, delegate { Dispatcher.BeginInvoke(new Action(HidePet)); });
+            var showItem=menu.Items.Add(Lang.T("显示小鸡毛"), null, delegate { Dispatcher.BeginInvoke(new Action(ShowPet)); });
+            var hideItem=menu.Items.Add(Lang.T("暂时隐藏"), null, delegate { Dispatcher.BeginInvoke(new Action(HidePet)); });
             var feedItem=menu.Items.Add(Lang.T("喂食"), null, delegate { Dispatcher.BeginInvoke(new Action(delegate { if(!Travelling) ShowPet(); Feed(); })); });
             var cookItem=menu.Items.Add(Lang.T("小厨房"),null,delegate { Dispatcher.BeginInvoke(new Action(delegate { if(!Travelling){ShowPet();OpenKitchen();} })); });
             var statusItem=menu.Items.Add(Lang.T("查看状态"), null, delegate { Dispatcher.BeginInvoke(new Action(ShowStatus)); });
             menu.Items.Add(Lang.T("性格档案"),null,delegate { Dispatcher.BeginInvoke(new Action(ShowProfile)); });
             var tripItem=menu.Items.Add(Lang.T("探险 · 旅行手帐"), null, delegate { Dispatcher.BeginInvoke(new Action(OpenBook)); });
+            menu.Items.Add(new Forms.ToolStripSeparator());
+            var perchItem=new Forms.ToolStripMenuItem(Lang.T("自动跳窗")) { CheckOnClick=true };
+            perchItem.Click+=delegate {
+                bool on=perchItem.Checked;
+                Dispatcher.BeginInvoke(new Action(delegate {
+                    state.WindowPerching=on;
+                    if(!on) controller.DropToTaskbar(true);
+                    state.Save(stateFile);
+                }));
+            };
+            menu.Items.Add(perchItem);
+            var soundItem=new Forms.ToolStripMenuItem(Lang.T("互动音效")) { CheckOnClick=true };
+            soundItem.Click+=delegate {
+                bool on=soundItem.Checked;
+                Dispatcher.BeginInvoke(new Action(delegate {
+                    state.SoundEnabled=on;
+                    SyncAudioEngine();
+                    if(on) PlaySfx(SoundKind.Pat);
+                    state.Save(stateFile);
+                }));
+            };
+            menu.Items.Add(soundItem);
+            var fullscreenItem=new Forms.ToolStripMenuItem(Lang.T("全屏时自动隐藏")) { CheckOnClick=true };
+            fullscreenItem.Click+=delegate {
+                Dispatcher.BeginInvoke(new Action(delegate {
+                    state.AutoHideFullscreen=fullscreenItem.Checked;
+                    if(!state.AutoHideFullscreen) ApplyFullscreenState(false);
+                    state.Save(stateFile);
+                }));
+            };
+            menu.Items.Add(fullscreenItem);
+            var startupItem=new Forms.ToolStripMenuItem(Lang.T("开机自启")) { CheckOnClick=true };
+            startupItem.Click+=delegate {
+                bool enable=startupItem.Checked;
+                Dispatcher.BeginInvoke(new Action(delegate { ToggleAutoStart(enable); }));
+            };
+            menu.Items.Add(startupItem);
+            menu.Items.Add(Lang.T("打开存档文件夹"), null, delegate { Dispatcher.BeginInvoke(new Action(OpenSaveFolder)); });
             var language=menu.Items.Add(Lang.SwitchLabel,null,delegate { Dispatcher.BeginInvoke(new Action(SwitchLanguage)); });
+            menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Opening+=delegate {
                 language.Enabled=!Playing;
                 feedItem.Enabled=!crossing&&!Playing;
                 cookItem.Enabled=!Travelling&&!Playing;
                 statusItem.Enabled=tripItem.Enabled=!Playing;
+                perchItem.Checked=state.WindowPerching;
+                soundItem.Checked=state.SoundEnabled;
+                fullscreenItem.Checked=state.AutoHideFullscreen;
+                startupItem.Checked=AutoStart.IsEnabled();
                 feedItem.Text=state.Trip.Away?Lang.T("食物篮 · 每日补给"):Lang.T("喂食");
                 tripItem.Text=state.Trip.Away?Lang.T("查看行程 · 旅行手帐"):Lang.T("探险 · 旅行手帐");
-                menu.Items[0].Text=state.Trip.Away?Lang.T("查看小鸡毛的行程"):Lang.T("显示小鸡毛");
-                menu.Items[1].Enabled=!Travelling;
+                showItem.Text=state.Trip.Away?Lang.T("查看小鸡毛的行程"):Lang.T("显示小鸡毛");
+                hideItem.Enabled=!Travelling;
             };
             menu.Items.Add(Lang.T("退出"), null, delegate { Dispatcher.BeginInvoke(new Action(Close)); });
             tray.ContextMenuStrip = menu;
@@ -368,6 +484,8 @@ namespace XiaoJiMaoDesktopPet
         private void HidePet()
         {
             if(Travelling) return;
+            userHidden=true;
+            fullscreenHidden=false;
             EndPlay();
             StopMeal();ClearEffect();
             if(kitchenWindow!=null) kitchenWindow.Close();
@@ -379,6 +497,8 @@ namespace XiaoJiMaoDesktopPet
         }
         private void ShowPet()
         {
+            userHidden=false;
+            fullscreenHidden=false;
             if(Travelling) {OpenBook();return;}
             if(Playing) {Activate();playSession.Host.Focus();return;}
             Show();
@@ -387,6 +507,36 @@ namespace XiaoJiMaoDesktopPet
             RefreshStatus();
             SyncFrameSource();
             Activate();
+        }
+        private void CheckFullscreen()
+        {
+            if(closing || !IsLoaded) return;
+            ApplyFullscreenState(state.AutoHideFullscreen && FullscreenMonitor.IsFullscreenOnMonitor(this));
+        }
+        internal void ApplyFullscreenState(bool fullscreenActive)
+        {
+            if(fullscreenActive)
+            {
+                if(fullscreenHidden || userHidden || Travelling || !IsVisible) return;
+                EndPlay();
+                StopMeal();ClearEffect();
+                controller.Behavior.CancelRequest();
+                statusOpen=false;statusCard.Visibility=Visibility.Collapsed;
+                hoverUntil=0;
+                SetActionBarVisible(false);
+                StopDesktopCall();StopFrameSource();
+                fullscreenHidden=true;
+                Hide();
+                return;
+            }
+            if(!fullscreenHidden) return;
+            fullscreenHidden=false;
+            if(userHidden || Travelling || closing) return;
+            Show();
+            controller.RestorePosition();
+            controller.ResetFrameClock();
+            RefreshStatus();
+            SyncFrameSource();
         }
         private void ShowStatus()
         {
@@ -441,6 +591,7 @@ namespace XiaoJiMaoDesktopPet
                     if(!ReadyForCall()){Say(Lang.T("等我站稳再叫我吧～"));return;}
                     if(!controller.Call(click)){Say(Lang.T("请在我所在的屏幕上叫我～"));return;}
                     SyncFrameSource();
+                    PlaySfx(SoundKind.Jump);
                     Say(controller.Behavior.Animation=="Wave"?Lang.T("我就在这里呀～"):Lang.T("我来啦 ♡"));
                 });
             }
@@ -493,7 +644,7 @@ namespace XiaoJiMaoDesktopPet
         private void SyncFrameSource()
         {
             if(closing||Playing||!IsVisible||(state.Trip.Away&&!crossing)){StopFrameSource();return;}
-            bool sync=!crossing&&(controller.IsFalling||controller.Behavior.IsCalling);
+            bool sync=!crossing&&controller.NeedsSmoothRender;
             if(sync)
             {
                 if(renderingMotion)return;
@@ -532,13 +683,23 @@ namespace XiaoJiMaoDesktopPet
             if(!renderingMotion||frame==lastMotionRender)return;
             double seconds=lastMotionRender==TimeSpan.MinValue?0:Math.Max(0,(frame-lastMotionRender).TotalSeconds);
             lastMotionRender=frame;
-            if(controller.IsFalling)
+            if(controller.IsLeaping)
+            {
+                controller.TickLeap(seconds);
+                FollowChrome();
+                if(!controller.IsLeaping)PositionChrome();
+            }
+            else if(controller.IsFalling)
             {
                 controller.TickFall(seconds);
+                FollowChrome();
                 if(!controller.IsFalling)PositionChrome();
             }
-            else if(controller.Behavior.IsCalling)Animate(seconds);
-            if(!controller.IsFalling&&!controller.Behavior.IsCalling)SyncFrameSource();
+            else if(controller.NeedsSmoothRender)
+            {
+                Animate(seconds);
+            }
+            if(!controller.NeedsSmoothRender)SyncFrameSource();
         }
 
         private void UpdateFestival(DateTime local)
@@ -573,6 +734,10 @@ namespace XiaoJiMaoDesktopPet
                 controller.Act("Expect",0);
                 Say(Lang.T("想出去寻宝啦！点头顶的「探险」陪我准备吧～"));
                 state.Save(stateFile);
+            }
+            else if(audioReady)
+            {
+                controller.TryAutoLeap(!Serving);
             }
         }
 

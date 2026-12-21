@@ -45,11 +45,13 @@ namespace XiaoJiMaoDesktopPet
             if(meal.Refused)
             {
                 controller.Act(meal.Reaction??"Blink",0);
+                PlaySfx(SoundKind.Pout);
                 Say(meal.Message,4);
             }
             else
             {
                 controller.Behavior.Eat(meal.Reaction,MealMotion.Approach);
+                PlaySfx(SoundKind.Eat);
                 Say(motion.Drink?Lang.T("咕嘟，咕嘟……"):Lang.T("啊呜～"),4);
             }
             sprite.WaitingForWake=controller.Behavior.State==PetMode.Waking || controller.Behavior.Animation=="Land";

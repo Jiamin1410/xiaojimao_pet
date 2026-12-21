@@ -728,6 +728,21 @@ namespace XiaoJiMaoDesktopPet
             {"看原图","Full view"},
             {"宝物图集应为 192×144 像素","Treasure sheet must be 192×144 pixels"},
             {"点击收下「","Collect "},
+            {"全屏时自动隐藏","Hide in fullscreen"},
+            {"全屏时会自动躲起来，不打扰你～","I'll hide during fullscreen apps."},
+            {"已关闭全屏自动隐藏。","Fullscreen auto-hide turned off."},
+            {"开机自启","Start with Windows"},
+            {"已开启开机自启，下次开机见～","Startup enabled. See you next boot!"},
+            {"已关闭开机自启。","Startup turned off."},
+            {"开机自启设置失败。","Couldn't update startup setting."},
+            {"打开存档文件夹","Open save folder"},
+            {"无法打开存档文件夹。","Couldn't open save folder."},
+            {"互动音效","Sound effects"},
+            {"开启轻柔互动音效啦～","Soft sound effects enabled!"},
+            {"已静音，安静陪着你～","Sound effects muted."},
+            {"自动跳窗","Auto window perch"},
+            {"已开启自动跳窗，空闲时会自己跳上窗口玩～","Auto window perch on! I'll hop onto windows on my own."},
+            {"已关闭自动跳窗。","Auto window perch turned off."},
         };
     }
 }

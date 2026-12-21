@@ -390,12 +390,9 @@ namespace XiaoJiMaoDesktopPet
             Tests.Check(!Playing && !renderingPlay && host.Children.Count==1 && root.Visibility==Visibility.Visible &&
                 actionBar.IsHitTestVisible && !Focusable,"reverse to normal pet and restore input");
 
-            foreach(var item in ContextMenu.Items)
-            {
-                var entry=item as MenuItem;
-                if(entry!=null && Convert.ToString(entry.Header).Contains("玩耍"))entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent,entry));
-            }
-            Tests.Check(Playing && playBoard.Games.Open,"context menu shares picker");
+            button=DiningTests.Find((Canvas)actionBar.Child,"玩耍");
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,button));
+            Tests.Check(Playing && playBoard.Games.Open,"toolbar reopens picker");
             SelectGame();
             AdvanceGame(211,true);
             PausePlay(null,null);

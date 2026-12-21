@@ -97,17 +97,28 @@ namespace XiaoJiMaoDesktopPet
         {
             if(cards[i]==null)
             {
-                using(var stream=typeof(TravelBook).Assembly.GetManifestResourceStream("Postcard"+(i+1)))
+                string baseDir=AppDomain.CurrentDomain.BaseDirectory;
+                string assetPath=Path.Combine(baseDir,"assets","expedition","postcards",string.Format("{0:D2}.jpg",i+1));
+                string sourcePath=assetPath;
+                if(!File.Exists(sourcePath))
                 {
-                    var image=new BitmapImage();
-                    image.BeginInit();
-                    image.CacheOption=BitmapCacheOption.OnLoad;
-                    image.DecodePixelWidth=796;
-                    image.StreamSource=stream;
-                    image.EndInit();
-                    image.Freeze();
-                    cards[i]=image;
+                    string artDir=Path.Combine(baseDir,"art","expedition","postcards");
+                    if(Directory.Exists(artDir))
+                    {
+                        string[] matches=Directory.GetFiles(artDir,string.Format("{0:D2}-*.png",i+1));
+                        if(matches.Length>0) sourcePath=matches[0];
+                    }
                 }
+                if(!File.Exists(sourcePath))
+                    throw new FileNotFoundException(Lang.T("缺少动画配置，请保留完整的 assets 文件夹"),assetPath);
+                var image=new BitmapImage();
+                image.BeginInit();
+                image.CacheOption=BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth=796;
+                image.UriSource=new Uri(Path.GetFullPath(sourcePath));
+                image.EndInit();
+                image.Freeze();
+                cards[i]=image;
             }
             return cards[i];
         }

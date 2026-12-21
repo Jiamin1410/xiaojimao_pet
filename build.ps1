@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'tools\build-assets.ps1')
 $stagedExe = Join-Path $PSScriptRoot ("XiaoJiMao.build-" + [Guid]::NewGuid().ToString('N') + '.exe')
-$program = Join-Path $PSScriptRoot 'XiaoJiMao.personality.exe'
+$program = Join-Path $PSScriptRoot 'XiaoJiMao.exe'
 try {
     & (Join-Path $PSScriptRoot 'tools\compile.ps1') -OutputPath $stagedExe
     try {
@@ -9,7 +9,7 @@ try {
     } catch [System.IO.IOException] {
         # An open pet keeps its executable mapped. Preserve it and publish the
         # new build for the next launch without interrupting the running pet.
-        $running = Get-Process -Name 'XiaoJiMao.personality' -ErrorAction SilentlyContinue |
+        $running = Get-Process -Name 'XiaoJiMao' -ErrorAction SilentlyContinue |
             Where-Object { $_.Path -eq $program }
         if (-not $running) { throw }
         $folder = Join-Path $PSScriptRoot 'checkpoints'

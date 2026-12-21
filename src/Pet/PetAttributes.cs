@@ -33,6 +33,9 @@ namespace XiaoJiMaoDesktopPet {
         public bool Roaming = true;
         public bool English;
         public bool DesktopCalls = true;
+        public bool AutoHideFullscreen = true;
+        public bool SoundEnabled = true;
+        public bool WindowPerching = true;
         public DateTime LastUpdated = DateTime.Now;
         public DateTime LastFed = DateTime.MinValue;
         public double Left = double.NaN;
@@ -139,6 +142,9 @@ namespace XiaoJiMaoDesktopPet {
                     if (pair[0] == "Energy" && double.TryParse(pair[1], NumberStyles.Float, CultureInfo.InvariantCulture, out number)) value.Energy = Clamp(number);
                     if (pair[0] == "Curiosity" && double.TryParse(pair[1], NumberStyles.Float, CultureInfo.InvariantCulture, out number)) value.Curiosity = Clamp(number);
                     if (pair[0] == "DesktopCalls") value.DesktopCalls = pair[1] != "false";
+                    if (pair[0] == "AutoHideFullscreen") value.AutoHideFullscreen = pair[1] != "false";
+                    if (pair[0] == "SoundEnabled") value.SoundEnabled = pair[1] != "false";
+                    if (pair[0] == "WindowPerching") value.WindowPerching = pair[1] != "false";
                     if (pair[0] == "Roaming") value.Roaming = pair[1] != "false";
                     if (pair[0] == "Language") value.English = pair[1] == "en";
                     if (pair[0] == "Left" && double.TryParse(pair[1], NumberStyles.Float, CultureInfo.InvariantCulture, out number) && !double.IsInfinity(number)) value.Left = number;
@@ -165,6 +171,9 @@ namespace XiaoJiMaoDesktopPet {
                 "CatchBest=" + CatchBest.ToString(CultureInfo.InvariantCulture),
                 "RunBest=" + RunBest.ToString(CultureInfo.InvariantCulture),
                 "DesktopCalls=" + DesktopCalls.ToString().ToLowerInvariant(),
+                "AutoHideFullscreen=" + AutoHideFullscreen.ToString().ToLowerInvariant(),
+                "SoundEnabled=" + SoundEnabled.ToString().ToLowerInvariant(),
+                "WindowPerching=" + WindowPerching.ToString().ToLowerInvariant(),
                 "Roaming=" + Roaming.ToString().ToLowerInvariant(),
                 "Language=" + (English ? "en" : "zh"),
                 "LastUpdated=" + LastUpdated.ToString("o", CultureInfo.InvariantCulture),
@@ -178,6 +187,8 @@ namespace XiaoJiMaoDesktopPet {
             Personality.Write(lines);
             try
             {
+                string dir=Path.GetDirectoryName(file);
+                if(!string.IsNullOrEmpty(dir))Directory.CreateDirectory(dir);
                 string temporary=file+".tmp";
                 File.WriteAllLines(temporary,lines,Encoding.UTF8);
                 if(File.Exists(file))File.Replace(temporary,file,null);

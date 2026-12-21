@@ -23,7 +23,7 @@
 
 探险归来后，头顶宝物和印章册使用相同的 48×48 像素图标。原有的 11 件宝物使用[宝物图集](../art/treasures/README.md)，新增的 17 件纪念品和 7 种旅行点心由 [TravelSprite.cs](../src/Travel/TravelSprite.cs) 绘制。出现时宝物升起并轻微回弹，停留时上下浮动 3 像素。点击区域固定在原位，领取后星光向外散开，角色播放 Petting 动画。
 
-[明信片原稿](../art/expedition/postcards/) 按编号编入程序，01～07 对应七个目的地，08 是风铃花岬的合影。手帐从 [assets/expedition/font](../assets/expedition/font/) 加载 Fusion Pixel 12px 简体中文字体，随包保留字体及其原始许可，无需安装到系统。
+[明信片原稿](../art/expedition/postcards/) 在构建时按手帐显示宽度（796px）导出高质量 JPEG 到 `assets/expedition/postcards/`，01～07 对应七个目的地，08 是风铃花岬的合影。手帐从 [assets/expedition/font](../assets/expedition/font/) 加载 Fusion Pixel 12px 简体中文字体，随包保留字体及其原始许可，无需安装到系统。
 
 `build.ps1` 会调用 [tools/build-assets.ps1](../tools/build-assets.ps1) 打包确认稿，再编译桌宠。`test.ps1` 验证逐帧时长、贴地锚点、随机眨眼及状态衔接。
 
