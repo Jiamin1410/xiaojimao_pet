@@ -112,13 +112,37 @@ namespace XiaoJiMaoDesktopPet
 
             root.Width = Width;
             root.Background = null;
-            Canvas host=new Canvas();host.Children.Add(root);Content=host;
+            Canvas host=new Canvas();
+            var snapFrame = new Border {
+                IsHitTestVisible = false,
+                SnapsToDevicePixels = true, CornerRadius = new CornerRadius(9),
+                BorderBrush = Color("#BE6C4114"),
+                BorderThickness = new Thickness(1),
+                Child = new Border {
+                    CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(3),
+                    BorderBrush = Color("#FFC23B")
+                }
+            };
+            host.Children.Add(root);
+            Content=host;
             BuildPixelDog();
             BuildChrome();
             ContextMenu = MakeMenu();
             dog.ContextMenu = ContextMenu;
             Vector spriteOffset = new Vector(Canvas.GetLeft(dog) + Canvas.GetLeft(sprite), Canvas.GetTop(dog));
             controller = new PetController(this, root, sprite, spriteOffset, state, TaskbarGap);
+            controller.SnapPreviewChanged += delegate(Rect bounds) {
+                if (bounds.IsEmpty)
+                {
+                    host.Children.Remove(snapFrame);
+                    return;
+                }
+                Canvas.SetLeft(snapFrame, bounds.Left);
+                Canvas.SetTop(snapFrame, bounds.Top);
+                snapFrame.Width = bounds.Width;
+                snapFrame.Height = bounds.Height;
+                if (snapFrame.Parent == null) host.Children.Insert(0, snapFrame);
+            };
             UpdateFestival(DateTime.Today);
             // Restore an existing outfit without replaying the welcome on restart.
             if(!state.Personality.GreetingDue)sprite.Dress(state.Personality.Today);
@@ -250,7 +274,7 @@ namespace XiaoJiMaoDesktopPet
             MenuItem autoLeap = new MenuItem { Header=Lang.T("自动跳窗"), IsCheckable=true, IsChecked=state.WindowPerching };
             autoLeap.Click += delegate {
                 state.WindowPerching=autoLeap.IsChecked;
-                if(!state.WindowPerching) controller.DropToTaskbar(true);
+                if(!state.WindowPerching && !controller.ManuallyPerched) controller.DropToTaskbar(true);
                 if(!state.Save(stateFile)) Say(Lang.T("这次设置未能保存。"));
                 else Say(state.WindowPerching?Lang.T("已开启自动跳窗，空闲时会自己跳上窗口玩～"):Lang.T("已关闭自动跳窗。"));
             };
@@ -403,7 +427,7 @@ namespace XiaoJiMaoDesktopPet
                 bool on=perchItem.Checked;
                 Dispatcher.BeginInvoke(new Action(delegate {
                     state.WindowPerching=on;
-                    if(!on) controller.DropToTaskbar(true);
+                    if(!on && !controller.ManuallyPerched) controller.DropToTaskbar(true);
                     state.Save(stateFile);
                 }));
             };

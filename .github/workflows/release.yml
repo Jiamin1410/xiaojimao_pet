@@ -37,6 +37,8 @@ jobs:
           Copy-Item -LiteralPath 'assets' -Destination (Join-Path $stage 'assets') -Recurse -Force
           Copy-Item -LiteralPath 'README.md' -Destination $stage -Force
           Copy-Item -LiteralPath 'README.en.md' -Destination $stage -Force
+          Get-Content -LiteralPath 'docs/START-HERE.txt' -Encoding UTF8 |
+            Set-Content -LiteralPath (Join-Path $stage '00-先读我-START-HERE.txt') -Encoding UTF8
           $zip = Join-Path $PWD 'release\XiaoJiMao-Windows.zip'
           if (Test-Path $zip) { Remove-Item $zip -Force }
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -CompressionLevel Optimal
@@ -53,4 +55,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: release/XiaoJiMao-Windows.zip
+          body_path: ${{ hashFiles(format('docs/{0}.md', github.ref_name)) != '' && format('docs/{0}.md', github.ref_name) || '' }}
           generate_release_notes: true

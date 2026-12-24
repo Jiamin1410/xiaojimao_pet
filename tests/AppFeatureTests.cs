@@ -156,6 +156,8 @@ namespace XiaoJiMaoDesktopPet
             Tests.Check(!WindowScanner.IsOccluded(backWin.Handle, 800, 300, zOrder), "exposed wing of back window is unoccluded");
             Tests.Check(WindowScanner.FindSnapTarget(400, 195, 38, zOrder, 24) == frontWin, "drag near front window snaps");
             Tests.Check(WindowScanner.FindSnapTarget(400, 305, 38, zOrder, 24) == null, "occluded window edge does not snap");
+            Tests.Check(WindowScanner.FindSnapTarget(800, 270, 38, zOrder, 60) == backWin, "drag snaps above the exposed part of a window");
+            Tests.Check(WindowScanner.FindSnapTarget(800, 260, 38, zOrder, 60) == null, "release away from the edge misses the window");
             Tests.Check(WindowScanner.FindFallTarget(400, 180, 184, zOrder, 24, frontWin.Handle) == null, "ignoring departed window prevents immediate re-catch");
             Tests.Check(WindowScanner.FindFallTarget(800, 290, 310, zOrder, 24, frontWin.Handle) == backWin, "falling lands on unoccluded lower window");
 
@@ -163,6 +165,20 @@ namespace XiaoJiMaoDesktopPet
             var sideWin = new PerchTarget { Handle = new IntPtr(103), Title = "Side", Bounds = new Rect(900, 220, 400, 300) };
             var pickPool = new System.Collections.Generic.List<PerchTarget> { frontWin, backWin, sideWin };
             var rng = new Random(42);
+            var area = new Rect(0, 0, 1920, 1040);
+            var browser = WindowScanner.CreateTarget(new IntPtr(104), "Browser", area, area);
+            var folder = WindowScanner.CreateTarget(backWin.Handle, "Folder", backWin.Bounds, area);
+            var covered = new System.Collections.Generic.List<PerchTarget> { browser, folder };
+            Tests.Check(WindowScanner.FindSnapTarget(400, 300, 38, covered, 60) == null, "drag cannot attach to a hidden folder");
+            Tests.Check(PetController.PickRandomWindow(covered, IntPtr.Zero, rng) == null,
+                "maximized browser blocks jumps to the folder behind it");
+            Tests.Check(WindowScanner.FindSnapTarget(400, 0, 38, covered, 24) == null,
+                "maximized browser cannot be a snap target");
+            Tests.Check(WindowScanner.FindFallTarget(400, -5, 310, covered, 24, IntPtr.Zero) == null,
+                "fall skips both the maximized browser and the covered folder");
+            covered.Reverse();
+            Tests.Check(PetController.PickRandomWindow(covered, IntPtr.Zero, rng) == folder,
+                "folder brought to the front is available again");
             for (int i = 0; i < 20; i++)
             {
                 PerchTarget picked = PetController.PickRandomWindow(pickPool, frontWin.Handle, rng);

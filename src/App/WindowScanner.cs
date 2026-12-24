@@ -13,6 +13,7 @@ namespace XiaoJiMaoDesktopPet
         public IntPtr Handle;
         public string Title;
         public Rect Bounds; // In WPF DIPs
+        public bool OccluderOnly;
         public double Top { get { return Bounds.Top; } }
         public double Left { get { return Bounds.Left; } }
         public double Right { get { return Bounds.Right; } }
@@ -64,6 +65,15 @@ namespace XiaoJiMaoDesktopPet
             return bounds.Width >= 120 && bounds.Height >= 60;
         }
 
+        internal static PerchTarget CreateTarget(IntPtr hwnd, string title, Rect bounds, Rect workArea)
+        {
+            // Maximized windows still obscure windows behind them in Z order.
+            return new PerchTarget {
+                Handle = hwnd, Title = title, Bounds = bounds,
+                OccluderOnly = bounds.Top < workArea.Top + 42 || bounds.Top > workArea.Bottom - 24
+            };
+        }
+
         internal static List<PerchTarget> Scan(Rect workArea, Matrix fromDevice)
         {
             List<PerchTarget> list = new List<PerchTarget>();
@@ -91,14 +101,13 @@ namespace XiaoJiMaoDesktopPet
                     return true;
 
                 if (!bounds.IntersectsWith(workArea)) return true;
-                if (bounds.Top < workArea.Top + 42 || bounds.Top > workArea.Bottom - 24) return true;
 
                 title.Clear();
                 string text = GetWindowText(hwnd, title, title.Capacity) > 0 ? title.ToString().Trim() : "";
                 if (string.IsNullOrEmpty(text)) return true;
                 if (text.Length > 24) text = text.Substring(0, 24) + "…";
 
-                list.Add(new PerchTarget { Handle = hwnd, Title = text, Bounds = bounds });
+                list.Add(CreateTarget(hwnd, text, bounds, workArea));
                 return true;
             }, IntPtr.Zero);
 
@@ -125,6 +134,7 @@ namespace XiaoJiMaoDesktopPet
             for (int i = 0; i < zOrdered.Count; i++)
             {
                 PerchTarget w = zOrdered[i];
+                if (w.OccluderOnly) continue;
                 if (footX < w.Left + minLeftMargin || footX > w.Right - minLeftMargin) continue;
                 double dist = Math.Abs(footY - w.Top);
                 if (dist > snapRange) continue;
@@ -145,7 +155,7 @@ namespace XiaoJiMaoDesktopPet
             for (int i = 0; i < zOrdered.Count; i++)
             {
                 PerchTarget w = zOrdered[i];
-                if (w.Handle == ignoreHwnd) continue;
+                if (w.OccluderOnly || w.Handle == ignoreHwnd) continue;
                 if (footX < w.Left + minLeftMargin || footX > w.Right - minLeftMargin) continue;
                 if (w.Top < prevFootY - 2 || w.Top > nextFootY + 4) continue;
                 if (IsOccluded(w.Handle, footX, w.Top, zOrdered)) continue;

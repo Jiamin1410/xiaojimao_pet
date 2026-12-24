@@ -1,0 +1,29 @@
+小鸡毛 Windows 版  |  第一次使用
+
+1. 如果还在浏览压缩包，请先返回“下载”，右键 XiaoJiMao-Windows.zip，
+   选择“全部解压缩”或“全部提取”，再打开解压后的文件夹。
+2. 双击 XiaoJiMao.exe。如果看不到 .exe，找类型为“应用程序”的 XiaoJiMao。
+   小狗出现在任务栏上方就成功了。请保留旁边的 assets 文件夹。
+3. 想从桌面启动？右键程序，选择“显示更多选项”→“发送到”→“桌面快捷方式”。
+   如果已看到“发送到”，可以直接选择。
+
+试试看
+  鼠标移近小狗，点头顶的喂食、玩耍、探险或状态。
+  把文件夹窗口缩小，留出上方空间。拖住小狗身体，让脚靠近窗口上边缘，
+  看到金色边框再松手。右键关闭“自动跳窗”后也能手动放置。
+  想回到任务栏？把它拖离窗口上边缘再松手。
+
+找不到小狗？退出全屏，点右下角时钟旁的 ∧，右键小狗图标，选择“显示小鸡毛”。
+想彻底关闭？右键小狗，选择“退出小鸡毛”。
+更新前先右键选择“打开存档文件夹”，退出程序后备份 pet-state.txt。
+如果存档在旧程序旁边，请把它复制到新程序旁边再启动。
+
+玩法手册 https://github.com/YH10086/xiaojimao_pet/blob/main/docs/guide.md
+
+English | First launch
+
+Right-click XiaoJiMao-Windows.zip and choose Extract All. Open the extracted
+folder and double-click XiaoJiMao.exe. Keep the assets folder beside it.
+Right-click the dog and select Switch to English.
+Drag him near the top of a smaller window. Release when the gold outline appears.
+For help, visit https://github.com/YH10086/xiaojimao_pet/blob/main/README.en.md

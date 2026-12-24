@@ -12,6 +12,7 @@ namespace XiaoJiMaoDesktopPet
     {
         private const double FallGravity = 1200;
         private const double PerchFootMargin = 24;
+        private const double DragSnapRange = 38;
         private const double LeapCrouchDuration = 0.16;
         private readonly Window window;
         private readonly SpriteRenderer renderer;
@@ -35,11 +36,12 @@ namespace XiaoJiMaoDesktopPet
         private double perchedOffsetRatio = 0.5, perchedLastLeft, perchedLastTop, perchedLastWidth;
         private List<PerchTarget> cachedWindows = new List<PerchTarget>();
         private double nextWindowScan;
+        public event Action<Rect> SnapPreviewChanged;
+        private Rect previewBounds = Rect.Empty;
         private readonly Random leapRng = new Random();
         private double nextAutoLeapTime;
         private int leapPhase; // 0=none, 1=crouch, 2=airborne
         private IntPtr leapTargetHwnd = IntPtr.Zero;
-        private string leapTargetTitle = "";
         private double leapStartX, leapStartY, leapEndX, leapEndY, leapApexY, leapEndRatio, leapElapsed, leapDuration;
         private bool leapFacingLeft, leapBracing;
         private double landBounceRemaining, landBounceDuration;
@@ -61,6 +63,8 @@ namespace XiaoJiMaoDesktopPet
         public double Time {get{return clock.Elapsed.TotalSeconds;}}
         public bool IsFalling {get{return Behavior.State==PetMode.Falling;}}
         public bool IsPerched {get{return perchedHwnd!=IntPtr.Zero;}}
+        private bool manualPerch;
+        public bool ManuallyPerched { get { return IsPerched && manualPerch; } }
         public bool IsLeaping {get{return leapPhase!=0;}}
         public bool NeedsSmoothRender {get{return IsFalling||IsLeaping||Behavior.IsCalling||IsPerched||landBounceRemaining>0;}}
         // Use the visible body rather than the transparent margins of the animation canvas.
@@ -114,6 +118,7 @@ namespace XiaoJiMaoDesktopPet
                 nextAutoLeapTime = Math.Max(nextAutoLeapTime, Time + 35);
                 ResetSquash();
                 dragPosition = new Point(logicalLeft, logicalTop);
+                nextWindowScan = 0;
                 Behavior.BeginDrag();
                 UpdateSprite();
                 NotifyMotionChanged();
@@ -128,7 +133,7 @@ namespace XiaoJiMaoDesktopPet
                 ClampPosition();
                 PresentPosition();
             };
-            Mouse.DragEnded += BeginManualFall;
+            Mouse.DragEnded += FinishDrag;
             Behavior.Speech+=delegate(string message){if(Reaction!=null)Reaction(message);};
             Mouse.Stroked+=delegate{Touch(false,true);};
             Mouse.Clicked+=delegate(bool annoyed){
@@ -286,6 +291,7 @@ namespace XiaoJiMaoDesktopPet
 
             // Keep the layered window fixed while the pet moves anywhere in the active monitor's work area.
             workArea = area;
+            nextWindowScan = 0;
             dpiX = transform.M11;
             dpiY = transform.M22;
             window.Left = area.Left;
@@ -322,7 +328,7 @@ namespace XiaoJiMaoDesktopPet
             for (int i = 0; i < candidates.Count && top.Count < 3; i++)
             {
                 PerchTarget w = candidates[i];
-                if (w.Handle == currentHwnd) continue;
+                if (w.OccluderOnly || w.Handle == currentHwnd) continue;
                 double cx = (w.Left + w.Right) * 0.5;
                 if (WindowScanner.IsOccluded(w.Handle, cx, w.Top, candidates)) continue;
                 top.Add(w);
@@ -370,8 +376,9 @@ namespace XiaoJiMaoDesktopPet
             BeginLeapTo(next);
             return true;
         }
-        private void AttachToWindow(PerchTarget target, bool playLand)
+        private void AttachToWindow(PerchTarget target, bool playLand, bool manual = false)
         {
+            manualPerch = manual;
             perchedHwnd = target.Handle;
             perchedLastLeft = target.Left;
             perchedLastTop = target.Top;
@@ -397,10 +404,11 @@ namespace XiaoJiMaoDesktopPet
         {
             perchedHwnd = IntPtr.Zero;
             leapTargetHwnd = chosen.Handle;
-            leapTargetTitle = chosen.Title;
             leapStartX = FootCenterX;
             leapStartY = FootY;
             leapEndX = PickLandingX(chosen);
+            if (WindowScanner.IsOccluded(chosen.Handle, leapEndX, chosen.Top, cachedWindows))
+                leapEndX = (chosen.Left + chosen.Right) * 0.5;
             leapEndY = chosen.Top;
             leapEndRatio = chosen.Width > 1 ? (leapEndX - chosen.Left) / chosen.Width : 0.5;
             double dist = Math.Sqrt(Math.Pow(leapEndX - leapStartX, 2) + Math.Pow(leapEndY - leapStartY, 2));
@@ -505,7 +513,16 @@ namespace XiaoJiMaoDesktopPet
                 }
                 if (t >= 1.0)
                 {
-                    PerchTarget landed = new PerchTarget { Handle = leapTargetHwnd, Title = leapTargetTitle, Bounds = liveBounds };
+                    cachedWindows = WindowScanner.Scan(workArea, FromDeviceMatrix());
+                    PerchTarget landed = cachedWindows.Find(w => w.Handle == leapTargetHwnd);
+                    if (landed == null || landed.OccluderOnly ||
+                        WindowScanner.IsOccluded(landed.Handle, FootCenterX, landed.Top, cachedWindows))
+                    {
+                        leapPhase = 0;
+                        leapTargetHwnd = IntPtr.Zero;
+                        StartFall(false, IntPtr.Zero, 0);
+                        return;
+                    }
                     AttachToWindow(landed, true);
                     return;
                 }
@@ -514,8 +531,37 @@ namespace XiaoJiMaoDesktopPet
             UpdateSprite();
             PresentPosition();
         }
-        private void BeginManualFall()
+        private PerchTarget DragTarget(bool refresh)
         {
+            if (workArea.IsEmpty) return null;
+            if (refresh || Time >= nextWindowScan)
+            {
+                cachedWindows = WindowScanner.Scan(workArea, FromDeviceMatrix());
+                nextWindowScan = Time + 0.08;
+            }
+            return WindowScanner.FindSnapTarget(FootCenterX, FootY, DragSnapRange,
+                cachedWindows, Math.Max(PerchFootMargin, StandingBounds.Width / 2 + 8));
+        }
+        private void SetSnapPreview(Rect bounds)
+        {
+            if (previewBounds == bounds) return;
+            previewBounds = bounds;
+            if (SnapPreviewChanged != null) SnapPreviewChanged(bounds);
+        }
+        private void FinishDrag()
+        {
+            SetSnapPreview(Rect.Empty);
+            // Manual placement works even when autonomous jumps are disabled.
+            if (Mouse.Current == Gesture.None)
+            {
+                PerchTarget target = DragTarget(true);
+                if (target != null)
+                {
+                    ScheduleNextAutoLeap(true);
+                    AttachToWindow(target, true, true);
+                    return;
+                }
+            }
             if (logicalTop >= Floor)
             {
                 TriggerLandBounce();
@@ -524,7 +570,6 @@ namespace XiaoJiMaoDesktopPet
                 if (SoundRequested != null) SoundRequested(SoundKind.Land);
                 return;
             }
-            // Manual drag always returns cleanly to the taskbar; perching happens via autonomous hops.
             StartFall(true, IntPtr.Zero, 0);
         }
         private void StartFall(bool ignoreAllWindows, IntPtr ignoreOneWindow, double initialVy)
@@ -619,6 +664,13 @@ namespace XiaoJiMaoDesktopPet
         public void Tick(double? frameSeconds=null)
         {
             double now=Time,dt=Math.Max(0,Math.Min(0.1,frameSeconds??(now-previous)));previous=now;
+            if (Mouse.Current == Gesture.Dragging)
+            {
+                PerchTarget target = DragTarget(false);
+                Rect bounds = target == null ? Rect.Empty : target.Bounds;
+                if (!bounds.IsEmpty) bounds.Offset(-window.Left, -window.Top);
+                SetSnapPreview(bounds);
+            }
             if(landBounceRemaining>0)
             {
                 landBounceRemaining=Math.Max(0,landBounceRemaining-dt);
@@ -630,7 +682,7 @@ namespace XiaoJiMaoDesktopPet
             }
             if(IsPerched && !IsFalling && !IsLeaping && Behavior.State!=PetMode.BeingDragged)
             {
-                if(!attributes.WindowPerching)
+                if(!attributes.WindowPerching && !ManuallyPerched)
                 {
                     DropToTaskbar(true);
                     return;

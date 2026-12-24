@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/YH10086/xiaojimao_pet/releases/latest"><strong>Download for Windows (ZIP)</strong></a> ·
+  <a href="https://github.com/YH10086/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip"><strong>Download for Windows (ZIP)</strong></a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#holidays-and-birthdays">Holidays and birthdays</a> ·
   <a href="#desktop-games">Desktop games</a> ·
@@ -19,19 +19,32 @@ XiaoJiMao is a little pixel dog who lives on your Windows desktop. He strolls al
 
 Over time, he remembers when you usually visit and develops his own personality. Whenever you watch fullscreen videos, play games, or present slides, he automatically hides so he never gets in the way.
 
-## Asset credits and contact
-
-This is a non-profit personal hobby project. The character UI reuses assets from 《线条小狗：动物温泉》. The rights to the character designs and artwork belong to their respective rights holders.
-
-If any material infringes your rights, please identify it when contacting the maintainer. The maintainer will review your request and remove the material concerned. [Contact via GitHub Issues](https://github.com/YH10086/xiaojimao_pet/issues/new)
-
 ## Getting started
 
-Right-click XiaoJiMao or his system tray icon and select **Switch to English**. The same button appears at the bottom of the status card. Choose **切换到中文** to switch back. Your save remembers the language.
+**[Download the Windows ZIP](https://github.com/YH10086/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip)** · [Release notes](https://github.com/YH10086/xiaojimao_pet/releases/latest)
 
-1. Download and extract the latest ZIP from [GitHub Releases](https://github.com/YH10086/xiaojimao_pet/releases/latest), then double-click **`XiaoJiMao.exe`**. Keep the `assets` folder next to the executable.
-2. Click XiaoJiMao or hold the mouse button and gently move the pointer over his head to pet him. Drag his body to lift him (including across multiple monitors) and drop him back to the taskbar. With **Auto window perch** on, he will spontaneously leap onto open window tops to stroll and nap, then hop back down later.
-3. Move the pointer near him to show **Feed (喂食)**, **Play (玩耍)**, **Travel (探险)**, and **Status (状态)** (the Kitchen is a tab inside Feed). Right-click XiaoJiMao to open his personality profile or toggle **Roam freely**, **Auto window perch**, **Sound effects**, **Hide in fullscreen**, and **Start with Windows**.
+1. **Find the download.** Press **Ctrl + J** in your browser and click the folder icon next to `XiaoJiMao-Windows.zip`. On GitHub, choose that file under **Assets**. The **Source code** downloads are for developers.
+2. **Extract everything.** Right-click the ZIP, choose **Extract All**, select a folder you can find again and click **Extract**.
+3. **Start XiaoJiMao.** Open the extracted folder and double-click **XiaoJiMao.exe**. If extensions are hidden, look for **XiaoJiMao** with the type **Application**. The dog appears above the taskbar. Right-click him and choose **Switch to English**.
+
+> For a desktop shortcut, right-click the application and choose **Show more options → Send to → Desktop (create shortcut)**. Some versions show **Send to** right away. Keep the application beside its `assets` folder. If files are missing, extract the entire ZIP again.
+
+### Put him on a window
+
+Open a folder in a smaller window and leave room above it. Drag the dog by his body until his feet approach the top edge. **Release when a gold outline appears around the window.** Drag him away from window edges and release to return him to the taskbar.
+
+No outline? Bring the window to the front and aim near the middle of its top edge. Maximized windows and covered edges are unavailable. Turn off **Auto window perch** to keep manual placement without automatic jumps.
+
+### Everyday controls
+
+| Goal | Action |
+| --- | --- |
+| Pet him | Click him or slowly stroke his head with the mouse button held down |
+| Feed, play, travel or check status | Move the pointer near him and select a button above his head. The Kitchen is under Feed |
+| Launch at sign-in | Right-click him and enable **Start with Windows** |
+| Find him | Exit fullscreen. Click **∧** near the clock, right-click his tray icon and choose **Show XiaoJiMao**. During a trip you can check his itinerary |
+| Change settings | Right-click him to toggle roaming, sounds or fullscreen hiding, or choose **切换到中文** |
+| Quit | Right-click him and choose **Quit XiaoJiMao** |
 
 ![Five expressions showing XiaoJiMao waving, enjoying a pat, pouting, yawning, and peeking with one eye](docs/images/expressions.png)
 
@@ -140,3 +153,9 @@ The build script synchronizes spritesheets and writes the executable to the proj
 | [art](art/) · [assets](assets/) | Source artwork and runtime spritesheets |
 | [tests](tests/) · [tools](tools/) | Regression tests, build scripts, and asset tools |
 | [docs](docs/) | [Game guide](docs/guide.md), [animation assets](docs/assets.md), and screenshots |
+
+## Asset credits and contact
+
+This is a non-profit personal hobby project. The character UI reuses assets from 《线条小狗：动物温泉》. The rights to the character designs and artwork belong to their respective rights holders.
+
+If any material infringes your rights, please identify it when contacting the maintainer. The maintainer will review your request and remove the material concerned. [Contact via GitHub Issues](https://github.com/YH10086/xiaojimao_pet/issues/new)
