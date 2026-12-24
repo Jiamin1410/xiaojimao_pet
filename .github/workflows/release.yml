@@ -27,7 +27,7 @@ jobs:
         run: .\test.ps1
 
       - name: Package Windows release ZIP
-        shell: powershell
+        shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $stage = Join-Path $PWD 'release\XiaoJiMao'
@@ -38,7 +38,7 @@ jobs:
           Copy-Item -LiteralPath 'README.md' -Destination $stage -Force
           Copy-Item -LiteralPath 'README.en.md' -Destination $stage -Force
           Get-Content -LiteralPath 'docs/START-HERE.txt' -Encoding UTF8 |
-            Set-Content -LiteralPath (Join-Path $stage '00-先读我-START-HERE.txt') -Encoding UTF8
+            Set-Content -LiteralPath (Join-Path $stage '00-先读我-START-HERE.txt') -Encoding utf8BOM
           $zip = Join-Path $PWD 'release\XiaoJiMao-Windows.zip'
           if (Test-Path $zip) { Remove-Item $zip -Force }
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -CompressionLevel Optimal
