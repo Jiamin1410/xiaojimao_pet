@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/YH10086/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip"><strong>下载 Windows 版（ZIP）</strong></a> ·
+  <a href="https://github.com/Jiamin1410/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip"><strong>下载 Windows 版（ZIP）</strong></a> ·
   <a href="#初次见面">快速上手</a> ·
   <a href="#节日与生日">节日与生日</a> ·
   <a href="#桌面游戏">桌面游戏</a> ·
@@ -21,7 +21,7 @@
 
 ## 初次见面
 
-**[点这里直接下载 Windows 版](https://github.com/YH10086/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip)** · [查看版本说明](https://github.com/YH10086/xiaojimao_pet/releases/latest)
+**[点这里直接下载 Windows 版](https://github.com/Jiamin1410/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip)** · [查看版本说明](https://github.com/Jiamin1410/xiaojimao_pet/releases/latest)
 
 ### 第一次启动
 
@@ -162,4 +162,4 @@
 
 本项目的角色 UI 复用了《线条小狗：动物温泉》中的角色界面素材。相关角色形象及美术素材的权利归原权利方所有。本项目为非营利的个人爱好项目。
 
-如相关内容侵犯了您的权利，请通过 [GitHub Issues](https://github.com/YH10086/xiaojimao_pet/issues/new) 联系维护者并指出涉及的素材。收到联系后，维护者会核实并删除相关内容。
+如相关内容侵犯了您的权利，请通过 [GitHub Issues](https://github.com/Jiamin1410/xiaojimao_pet/issues/new) 联系维护者并指出涉及的素材。收到联系后，维护者会核实并删除相关内容。

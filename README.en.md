@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/YH10086/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip"><strong>Download for Windows (ZIP)</strong></a> ·
+  <a href="https://github.com/Jiamin1410/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip"><strong>Download for Windows (ZIP)</strong></a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#holidays-and-birthdays">Holidays and birthdays</a> ·
   <a href="#desktop-games">Desktop games</a> ·
@@ -21,7 +21,7 @@ Over time, he remembers when you usually visit and develops his own personality.
 
 ## Getting started
 
-**[Download the Windows ZIP](https://github.com/YH10086/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip)** · [Release notes](https://github.com/YH10086/xiaojimao_pet/releases/latest)
+**[Download the Windows ZIP](https://github.com/Jiamin1410/xiaojimao_pet/releases/latest/download/XiaoJiMao-Windows.zip)** · [Release notes](https://github.com/Jiamin1410/xiaojimao_pet/releases/latest)
 
 1. **Find the download.** Press **Ctrl + J** in your browser and click the folder icon next to `XiaoJiMao-Windows.zip`. On GitHub, choose that file under **Assets**. The **Source code** downloads are for developers.
 2. **Extract everything.** Right-click the ZIP, choose **Extract All**, select a folder you can find again and click **Extract**.
@@ -158,4 +158,4 @@ The build script synchronizes spritesheets and writes the executable to the proj
 
 This is a non-profit personal hobby project. The character UI reuses assets from 《线条小狗：动物温泉》. The rights to the character designs and artwork belong to their respective rights holders.
 
-If any material infringes your rights, please identify it when contacting the maintainer. The maintainer will review your request and remove the material concerned. [Contact via GitHub Issues](https://github.com/YH10086/xiaojimao_pet/issues/new)
+If any material infringes your rights, please identify it when contacting the maintainer. The maintainer will review your request and remove the material concerned. [Contact via GitHub Issues](https://github.com/Jiamin1410/xiaojimao_pet/issues/new)

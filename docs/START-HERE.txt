@@ -18,7 +18,7 @@
 更新前先右键选择“打开存档文件夹”，退出程序后备份 pet-state.txt。
 如果存档在旧程序旁边，请把它复制到新程序旁边再启动。
 
-玩法手册 https://github.com/YH10086/xiaojimao_pet/blob/main/docs/guide.md
+玩法手册 https://github.com/Jiamin1410/xiaojimao_pet/blob/main/docs/guide.md
 
 English | First launch
 
@@ -26,4 +26,4 @@ Right-click XiaoJiMao-Windows.zip and choose Extract All. Open the extracted
 folder and double-click XiaoJiMao.exe. Keep the assets folder beside it.
 Right-click the dog and select Switch to English.
 Drag him near the top of a smaller window. Release when the gold outline appears.
-For help, visit https://github.com/YH10086/xiaojimao_pet/blob/main/README.en.md
+For help, visit https://github.com/Jiamin1410/xiaojimao_pet/blob/main/README.en.md
